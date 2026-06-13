@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ОГЭ Информатика — игра-тренажёр</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2029; --panel2:#222a35; --ink:#e6edf3; --muted:#9aa7b4;
+    --accent:#4cc9f0; --on-accent:#06121a; --green:#4ade80; --yellow:#fbbf24; --red:#f87171;
+    --purple:#c084fc; --code:#0d1117; --border:#2d3641; --analogy-bg:rgba(192,132,252,.10);
+  }
+</style>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">💻 ОГЭ Информатика</span>
+    <div class="tabs">
+      <button class="tab" data-view="learn">📘 Понять</button>
+      <button class="tab" data-view="train">🎯 Тренажёр</button>
+      <button class="tab" data-view="blitz">⚡ Блиц</button>
+      <button class="tab" data-view="ach">🏆 Награды</button>
+    </div>
+    <span class="spacer"></span>
+    <a class="home" href="index.html">🏠</a>
+    <button class="ref-btn" id="open-ref">📖 Формулы</button>
+    <div class="hud" id="hud"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ===== ПОНЯТЬ ===== -->
+<div class="view" id="view-learn">
+  <h1>📘 Понять, а не зазубрить</h1>
+  <p class="lead">ОГЭ по информатике пугает только формулировками. На деле почти все задания первой части — это 2–3 простых шага. Здесь объясняю каждый тип «на пальцах» с аналогией. Понял идею — жми <b>🎯 Тренажёр</b>: бесконечные задания с новыми числами и разбором, за решения качаешь уровень и собираешь награды. А <b>⚡ Блиц</b> — проверка на скорость.</p>
+
+  <h2>1. Сколько «весит» информация</h2>
+  <p>Любой символ компьютер хранит как набор нулей и единиц — <b>битов</b>. Один бит — ответ на вопрос «да/нет» (0 или 1).</p>
+  <div class="analogy">🪙 <b>Аналогия:</b> бит — монетка: орёл или решка. Двумя монетками кодируем 4 вещи (ОО, ОР, РО, РР), тремя — 8, четырьмя — 16. Каждая новая монетка <b>удваивает</b> число вариантов.</div>
+  <p>Чтобы закодировать алфавит из <b>K</b> символов, нужно <b>i</b> бит на символ, где <code>2<sup>i</sup> = K</code>.</p>
+  <table>
+    <tr><th>Символов (K)</th><td>2</td><td>4</td><td>8</td><td>16</td><td>32</td><td>64</td><td>128</td><td>256</td></tr>
+    <tr><th>Бит (i)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+  </table>
+  <div class="step-formula">Объём = (число символов N) × (бит на символ i). 8 бит = 1 байт.</div>
+  <div class="note tip">💡 Перевод: <b>:8</b> — биты в байты, <b>:1024</b> — байты в Кбайты, ещё <b>:1024</b> — в Мбайты.</div>
+
+  <h2>2. Системы счисления</h2>
+  <p>Мы считаем десятками — у нас 10 пальцев. Компьютеру удобнее <b>двоичная</b> система: только 0 и 1.</p>
+  <div class="analogy">⚖️ <b>Аналогия:</b> двоичное число — набор гирек 1, 2, 4, 8, 16… Под каждой стоит 1 (взяли) или 0 (нет). Сложил взятые — получил число. <code>1011 = 8 + 2 + 1 = 11</code>.</div>
+  <p><b>Из 10-й в 2-ю</b> — делим на 2, записываем остатки и читаем их <b>снизу вверх</b>.</p>
+
+  <h2>3. Логика: «для какого X истинно»</h2>
+  <p>Главная ловушка — частица <b>НЕ</b>: она <b>переворачивает</b> знак.</p>
+  <div class="analogy">🔄 <b>Аналогия:</b> «НЕ больше» = «меньше или равно». «НЕ меньше» = «больше или равно». Как «не выше» значит «такого же роста или ниже».</div>
+  <p>Пример: <code>НЕ (x·x &gt; 50)</code> → <code>x·x ≤ 50</code> → наибольшее целое x = 7 (7·7=49 ≤ 50, а 8·8=64 уже больше).</p>
+
+  <h2>4. Кратчайший путь</h2>
+  <p>В таблице на пересечении строки и столбца — длина дороги (пусто = дороги нет). Ищем самый короткий путь.</p>
+  <div class="analogy">🗺️ <b>Аналогия:</b> как навигатор. Прямая дорога не всегда короче — иногда выгоднее заехать через соседний пункт.</div>
+
+  <h2>5. Передача данных</h2>
+  <div class="step-formula">Размер = скорость × время. Время = размер ÷ скорость.</div>
+  <div class="note warn">⚠️ Следи за единицами: <b>бит</b> и <b>байт</b> отличаются в 8 раз.</div>
+
+  <h2>6. Анализ программы</h2>
+  <p>Дают короткую программу — надо «прокрутить» её в уме и сказать, что напечатается. Помогает табличка значений переменных по шагам.</p>
+  <div class="note tip">💡 Хочешь видеть выполнение <b>по шагам</b> — открой <a href="python.html" style="color:var(--accent)">Python-обучалку</a>, вкладка «Уроки».</div>
+
+  <h2>7. Поисковые запросы</h2>
+  <p><code>|</code> — это <b>ИЛИ</b> (оба множества вместе), <code>&amp;</code> — <b>И</b> (только общая часть).</p>
+  <div class="analogy">⭕ <b>Круги Эйлера:</b> «Кошки И Собаки» — серединка, где круги пересеклись. «Кошки ИЛИ Собаки» — оба круга. <code>|A| + |B| = |A или B| + |A и B|</code>.</div>
+
+  <h2>8. Формальный исполнитель</h2>
+  <p>У исполнителя есть пара простых команд (например, «прибавь 1» и «умножь на 2»). Программа — это строка из их номеров. Надо просто выполнить команды <b>по порядку слева направо</b>, ведя число.</p>
+  <div class="analogy">🤖 <b>Аналогия:</b> робот выполняет инструкции одну за другой, как рецепт. Главное — не перепутать порядок и держать текущее число «в руке».</div>
+
+  <h2>9. Перебор и комбинаторика</h2>
+  <p>«Сколько слов можно составить» — это умножение вариантов. Если на каждую из <b>N</b> позиций можно поставить любую из <b>K</b> букв, то всего <code>K · K · … = K<sup>N</sup></code>.</p>
+  <div class="analogy">🔢 <b>Аналогия:</b> кодовый замок. 3 колёсика по 10 цифр → 10·10·10 = 1000 комбинаций. Каждая новая позиция <b>умножает</b> число вариантов.</div>
+
+  <div class="note">📌 Готов? Жми <b>🎯 Тренажёр</b> наверху.</div>
+</div>
+
+<!-- ===== ТРЕНАЖЁР ===== -->
+<div class="view" id="view-train">
+  <h1>🎯 Тренажёр</h1>
+  <p class="progress">За каждый верный ответ — <b>XP</b> и рост серии 🔥 (множитель!). Жми <b>🎲 Новое</b> — числа меняются. Застрял — <b>💡 Решение</b> покажет разбор (но серию не засчитает).</p>
+  <div id="topics"></div>
+</div>
+
+<!-- ===== БЛИЦ ===== -->
+<div class="view" id="view-blitz"></div>
+
+<!-- ===== НАГРАДЫ ===== -->
+<div class="view" id="view-ach"></div>
+
+<footer>💻 ОГЭ Информатика · понимай идею, качай уровень, бей рекорды. Удачи на экзамене!</footer>
+</div>
+
+<!-- ШТОРКА-ФОРМУЛЫ -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><h3>📖 Формулы</h3><button class="drawer-close" id="close-ref">×</button></div>
+  <div class="drawer-body">
+    <h4>Информационный объём</h4>
+    <div class="step-formula">2<sup>i</sup> = K · Объём = N × i</div>
+    <p style="color:var(--muted);font-size:14px">8 бит = 1 байт · 1024 байт = 1 Кбайт · 1024 Кбайт = 1 Мбайт</p>
+    <table><tr><th>K</th><td>2</td><td>4</td><td>8</td><td>16</td><td>32</td><td>64</td><td>128</td><td>256</td></tr>
+    <tr><th>i</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr></table>
+    <h4>Системы счисления</h4>
+    <p>10→2: дели на 2, остатки снизу вверх. 2→10: сложи веса разрядов с 1.</p>
+    <div class="step-formula">веса: … 32 16 8 4 2 1</div>
+    <h4>Логика (НЕ переворачивает знак)</h4>
+    <p>НЕ(x &gt; a) ⇔ x ≤ a · НЕ(x &lt; a) ⇔ x ≥ a</p>
+    <h4>Передача данных</h4>
+    <div class="step-formula">размер = скорость × время</div>
+    <h4>Поисковые запросы</h4>
+    <div class="step-formula">|A и B| = |A| + |B| − |A или B|</div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+<div class="lvlup-ov" id="lvlup-ov"><div class="lvlup"><div class="big">🎉</div><h2></h2><div class="rank"></div><button>Круто!</button></div></div>
+
+<script>
+/* ----- конфиг предмета: помощники, данные и задания ----- */
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>(s==null?'':String(s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const textEq=(i,a)=>String(i).toLowerCase().replace(/\s+/g,'')===String(a).toLowerCase().replace(/\s+/g,'');
+const BITS={2:1,4:2,8:3,16:4,32:5,64:6,128:7,256:8};
+
+window.OGE_CONFIG={ prefix:"oge-inf:", subject:"Информатика", topics:[
+{ id:"vol", title:"Информационный объём", tag:"задание 1", xp:10,
+  gen(){
+    const K=pick([4,8,16,32,64,128,256]); const i=BITS[K];
+    const mode=pick(['vol','count']);
+    if(mode==='vol'){
+      const N=pick([16,32,64,128,256,512])*(i%2?1:pick([1,1,2]));
+      const bits=N*i, bytes=bits/8;
+      return {q:`Сообщение записано буквами из алфавита мощностью <b>${K}</b> символов и содержит <b>${N}</b> символов. Сколько <b>байт</b> занимает это сообщение?`, a:bytes,
+        sol:`<ol><li>Бит на символ: 2<sup>i</sup> = ${K}.<div class="step-formula">2<sup>${i}</sup> = ${K} → i = ${i} бит</div></li>
+        <li>Объём в битах = символы × бит.<div class="step-formula">${N} × ${i} = ${bits} бит</div></li>
+        <li>Биты в байты (÷8).<div class="step-formula">${bits} ÷ 8 = <b>${bytes}</b> байт</div></li></ol>`};
+    } else {
+      const N=pick([64,128,256,512]); const bytes=N*i/8;
+      return {q:`Сообщение занимает <b>${bytes}</b> байт. Использован алфавит из <b>${K}</b> символов. Сколько <b>символов</b> в сообщении?`, a:N,
+        sol:`<ol><li>Бит на символ: 2<sup>i</sup> = ${K} → i = <b>${i}</b>.</li>
+        <li>Байты в биты: <div class="step-formula">${bytes} × 8 = ${bytes*8} бит</div></li>
+        <li>Делим на бит-на-символ: <div class="step-formula">${bytes*8} ÷ ${i} = <b>${N}</b></div></li></ol>`};
+    }
+  }
+},
+{ id:"radix", title:"Системы счисления", tag:"задание 8/13", xp:12,
+  gen(){
+    const mode=pick(['10to2','2to10','10to8','8to10','10to16','16to10']);
+    const names={2:'двоичную',8:'восьмеричную',16:'шестнадцатеричную'};
+    if(mode==='10to2'||mode==='10to8'||mode==='10to16'){
+      const base=mode==='10to2'?2:mode==='10to8'?8:16; const n=R(20,250); const res=n.toString(base).toUpperCase();
+      let t=n,steps=[]; while(t>0){steps.push(`${t} ÷ ${base} = ${Math.floor(t/base)}, остаток ${(t%base).toString(base).toUpperCase()}`);t=Math.floor(t/base);}
+      return {q:`Переведите число <b>${n}</b> из десятичной системы в ${names[base]} систему счисления.`, a:res, check:textEq,
+        sol:`<ol><li>Делим на ${base}, записываем остатки:<div class="step-formula">${steps.join('<br>')}</div></li>
+        <li>Читаем остатки <b>снизу вверх</b>:<div class="step-formula">${n}<sub>10</sub> = <b>${res}</b><sub>${base}</sub></div></li></ol>`};
+    } else {
+      const base=mode==='2to10'?2:mode==='8to10'?8:16; const n=R(20,250); const src=n.toString(base).toUpperCase();
+      const d=src.split(''); let terms=[]; d.forEach((x,idx)=>{const p=d.length-1-idx; terms.push(`${parseInt(x,base)}·${base}<sup>${p}</sup>`);});
+      return {q:`Переведите число <b>${src}<sub>${base}</sub></b> в десятичную систему счисления.`, a:n,
+        sol:`<ol><li>Каждую цифру умножаем на вес разряда и складываем:<div class="step-formula">${terms.join(' + ')} = <b>${n}</b></div></li></ol>`};
+    }
+  }
+},
+{ id:"speed", title:"Передача данных", tag:"задание 7", xp:12,
+  gen(){
+    const mode=pick(['time','size']); const speed=pick([128,256,512,1024]);
+    if(mode==='time'){
+      const t=pick([2,4,8,16]); const sizeKB=speed*t/8;
+      return {q:`Файл размером <b>${sizeKB} Кбайт</b> передаётся со скоростью <b>${speed} Кбит/с</b>. За сколько <b>секунд</b> он передастся?`, a:t,
+        sol:`<ol><li>Приведём к битам: <div class="step-formula">${sizeKB} Кбайт × 8 = ${sizeKB*8} Кбит</div></li>
+        <li>Время = размер ÷ скорость: <div class="step-formula">${sizeKB*8} ÷ ${speed} = <b>${t}</b> с</div></li></ol>`};
+    } else {
+      const t=pick([4,8,16,32]); const sizeKB=speed*t/8;
+      return {q:`Со скоростью <b>${speed} Кбит/с</b> файл передавался <b>${t} с</b>. Размер файла в <b>Кбайтах</b>?`, a:sizeKB,
+        sol:`<ol><li>Размер в битах = скорость × время: <div class="step-formula">${speed} × ${t} = ${speed*t} Кбит</div></li>
+        <li>Кбит в Кбайт (÷8): <div class="step-formula">${speed*t} ÷ 8 = <b>${sizeKB}</b> Кбайт</div></li></ol>`};
+    }
+  }
+},
+{ id:"logic", title:"Логика: наибольшее/наименьшее X", tag:"задание 3", xp:14,
+  gen(){
+    const tpl=pick([1,2,3,4]);
+    if(tpl===1){const N=pick([20,30,40,50,60,72,90,110,130,150]);const ans=Math.floor(Math.sqrt(N));
+      return {q:`Напишите <b>наибольшее</b> целое число x, при котором истинно: <b>НЕ (x · x &gt; ${N})</b>.`, a:ans,
+        sol:`<ol><li>«НЕ больше» → «≤»: <div class="step-formula">x · x ≤ ${N}</div></li>
+        <li>${ans}·${ans} = ${ans*ans} ≤ ${N}, а ${ans+1}·${ans+1} = ${(ans+1)*(ans+1)} уже больше.</li>
+        <li>Ответ: <b>${ans}</b>.</li></ol>`};}
+    if(tpl===2){const N=pick([20,30,40,50,60,72,90,110,130,150]);const ans=Math.ceil(Math.sqrt(N));
+      return {q:`Напишите <b>наименьшее</b> натуральное число x, при котором истинно: <b>НЕ (x · x &lt; ${N})</b>.`, a:ans,
+        sol:`<ol><li>«НЕ меньше» → «≥»: <div class="step-formula">x · x ≥ ${N}</div></li>
+        <li>${ans}·${ans} = ${ans*ans} ≥ ${N}, а ${ans-1}·${ans-1} = ${(ans-1)*(ans-1)} ещё мало.</li>
+        <li>Ответ: <b>${ans}</b>.</li></ol>`};}
+    if(tpl===3){const N=pick([20,40,60,80,100,50,70,90]);const ans=Math.floor(N/2);
+      return {q:`Напишите <b>наибольшее</b> целое число x, при котором истинно: <b>НЕ (2 · x &gt; ${N})</b>.`, a:ans,
+        sol:`<ol><li>«НЕ больше» → «≤»: <div class="step-formula">2 · x ≤ ${N}</div></li>
+        <li>Делим на 2: x ≤ ${N/2}.</li><li>Ответ: <b>${ans}</b>.</li></ol>`};}
+    const N=pick([21,30,45,60,90,33,48,72]);const ans=Math.ceil(N/3);
+    return {q:`Напишите <b>наименьшее</b> натуральное число x, при котором истинно: <b>НЕ (3 · x &lt; ${N})</b>.`, a:ans,
+      sol:`<ol><li>«НЕ меньше» → «≥»: <div class="step-formula">3 · x ≥ ${N}</div></li>
+      <li>Делим на 3: x ≥ ${(N/3).toFixed(2)}.</li><li>Наименьшее целое: <b>${ans}</b>.</li></ol>`};
+  }
+},
+{ id:"path", title:"Кратчайший путь", tag:"задание 4", xp:16,
+  gen(){
+    const n=5, INF=1e9; let w=Array.from({length:n},()=>Array(n).fill(0));
+    for(let i=1;i<n;i++){const j=R(0,i-1);const d=R(1,8);w[i][j]=w[j][i]=d;}
+    let extra=R(2,3); while(extra>0){const a=R(0,n-1),b=R(0,n-1); if(a!==b&&w[a][b]===0){w[a][b]=w[b][a]=R(1,8);extra--;}}
+    const dist=Array(n).fill(INF),prev=Array(n).fill(-1),used=Array(n).fill(false);dist[0]=0;
+    for(let it=0;it<n;it++){let u=-1;for(let v=0;v<n;v++)if(!used[v]&&(u<0||dist[v]<dist[u]))u=v;if(dist[u]===INF)break;used[u]=true;
+      for(let v=0;v<n;v++)if(w[u][v]>0&&dist[u]+w[u][v]<dist[v]){dist[v]=dist[u]+w[u][v];prev[v]=u;}}
+    let path=[],cur=n-1;while(cur!==-1){path.unshift(cur);cur=prev[cur];}
+    const name=i=>'П'+(i+1);
+    let tbl='<table class="grid-road"><tr><th></th>'+Array.from({length:n},(_,j)=>`<th>${name(j)}</th>`).join('')+'</tr>';
+    for(let i=0;i<n;i++){tbl+=`<tr><th>${name(i)}</th>`;for(let j=0;j<n;j++)tbl+=`<td>${w[i][j]>0?w[i][j]:''}</td>`;tbl+='</tr>';}
+    tbl+='</table>';
+    return {q:`В таблице — длины дорог между пунктами ${name(0)}…${name(n-1)} (пусто = прямой дороги нет). Найдите длину <b>кратчайшего</b> пути из <b>${name(0)}</b> в <b>${name(n-1)}</b>.${tbl}`, a:dist[n-1],
+      sol:`<ol><li>Кратчайший маршрут: <div class="step-formula">${path.map(name).join(' → ')}</div></li>
+      <li>Складываем отрезки: <div class="step-formula">${path.slice(1).map((p,k)=>w[path[k]][p]).join(' + ')} = <b>${dist[n-1]}</b></div></li></ol>`};
+  }
+},
+{ id:"search", title:"Поисковые запросы", tag:"задание 10", xp:14,
+  gen(){
+    const inter=R(20,90),onlyA=R(40,200),onlyB=R(40,200); const A=onlyA+inter,B=onlyB+inter,U=onlyA+onlyB+inter;
+    const w1=pick(['Кошки','Лето','Море','Спорт','Музыка']),w2=pick(['Собаки','Зима','Горы','Кино','Танцы']);
+    if(pick(['inter','or'])==='inter'){
+      return {q:`По запросу <b>${w1}</b> найдено ${A} страниц, по <b>${w2}</b> — ${B}, по <b>${w1} | ${w2}</b> — ${U}. Сколько найдёт <b>${w1} &amp; ${w2}</b>?`, a:inter,
+        sol:`<ol><li>«|» — ИЛИ, «&amp;» — И (пересечение).</li>
+        <li>|A и B| = |A| + |B| − |A или B|: <div class="step-formula">${A} + ${B} − ${U} = <b>${inter}</b></div></li></ol>`};
+    } else {
+      return {q:`По запросу <b>${w1}</b> найдено ${A} страниц, по <b>${w2}</b> — ${B}, по <b>${w1} &amp; ${w2}</b> — ${inter}. Сколько найдёт <b>${w1} | ${w2}</b>?`, a:U,
+        sol:`<ol><li>|A или B| = |A| + |B| − |A и B|: <div class="step-formula">${A} + ${B} − ${inter} = <b>${U}</b></div></li></ol>`};
+    }
+  }
+},
+{ id:"prog", title:"Анализ программы (что выведет)", tag:"задание 6", xp:14,
+  gen(){
+    const tpl=pick([1,2,3]);
+    if(tpl===1){const N=R(4,8);let s=0;for(let i=1;i<=N;i++)s+=i;
+      return {q:`Что напечатает программа?<pre><code>s = <span class="num">0</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">${N+1}</span>):
+    s = s + i
+<span class="fn">print</span>(s)</code></pre>`, a:s,
+        sol:`<ol><li>i пробегает 1…${N} (число ${N+1} НЕ входит).</li>
+        <li>s = <div class="step-formula">${Array.from({length:N},(_,k)=>k+1).join(' + ')} = <b>${s}</b></div></li></ol>`};}
+    if(tpl===2){const N=R(3,6);let s=0;for(let i=1;i<=N;i++)s+=i*i;
+      return {q:`Что напечатает программа?<pre><code>s = <span class="num">0</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">${N+1}</span>):
+    s = s + i * i
+<span class="fn">print</span>(s)</code></pre>`, a:s,
+        sol:`<ol><li>Сумма квадратов 1…${N}:</li>
+        <li><div class="step-formula">${Array.from({length:N},(_,k)=>(k+1)*(k+1)).join(' + ')} = <b>${s}</b></div></li></ol>`};}
+    const a0=R(2,5),step=R(2,4),cnt=R(3,5);let v=a0;const seq=[v];for(let k=1;k<cnt;k++){v*=step;seq.push(v);}
+    return {q:`Что напечатает программа?<pre><code>a = <span class="num">${a0}</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">${cnt-1}</span>):
+    a = a * <span class="num">${step}</span>
+<span class="fn">print</span>(a)</code></pre>`, a:v,
+      sol:`<ol><li>Цикл ${cnt-1} раз умножает a на ${step}:</li>
+      <li><div class="step-formula">${seq.join(' → ')}</div></li><li>Ответ: <b>${v}</b>.</li></ol>`};
+  }
+},
+{ id:"decode", title:"Декодирование (условие Фано)", tag:"задание 2", kind:"mc", xp:14,
+  gen(){
+    const sets=[{А:'0',Б:'10',В:'110',Г:'111'},{М:'1',Н:'01',О:'001',П:'000'},{К:'0',Л:'11',Р:'100',С:'101'}];
+    const map=pick(sets); const letters=Object.keys(map);
+    const word=Array.from({length:4},()=>pick(letters)).join('');
+    const code=word.split('').map(c=>map[c]).join('');
+    const inv={}; for(const k in map)inv[map[k]]=k;
+    let res='',buf=''; for(const b of code){buf+=b; if(inv[buf]){res+=inv[buf];buf='';}}
+    const opts=new Set([res]); while(opts.size<4){opts.add(Array.from({length:4},()=>pick(letters)).join(''));}
+    const arr=[...opts].sort(()=>Math.random()-0.5);
+    const rows=letters.map(l=>`<tr><td>${l}</td><td>${map[l]}</td></tr>`).join('');
+    return {q:`Таблица кодов:<table style="max-width:240px"><tr><th>Буква</th><th>Код</th></tr>${rows}</table>Декодируйте цепочку: <b>${code}</b>`, opts:arr, a:res,
+      sol:`<ol><li>Коды префиксные → читаются однозначно слева направо.</li>
+      <li>Откусываем по коду: <div class="step-formula">${res.split('').map(c=>`${c}=${map[c]}`).join(' · ')}</div></li>
+      <li>Слово: <b>${res}</b>.</li></ol>`};
+  }
+},
+{ id:"executor", title:"Формальный исполнитель", tag:"задание 5", xp:14,
+  gen(){
+    const a=pick([1,2,3]), b=pick([2,3]);
+    const prog=Array.from({length:R(3,5)},()=>pick(['1','2'])).join('');
+    let v=R(1,5); const start=v; const steps=[`старт: ${v}`];
+    for(const c of prog){ if(c==='1'){v+=a;steps.push(`«1» прибавь ${a} → ${v}`);} else {v*=b;steps.push(`«2» умножь на ${b} → ${v}`);} }
+    return {q:`У исполнителя две команды:<br>«1» — прибавь ${a},<br>«2» — умножь на ${b}.<br>Исполнитель получил число <b>${start}</b> и выполнил программу <b>${prog}</b>. Какое число получится?`, a:v,
+      sol:`<ol><li>Выполняем команды слева направо:<div class="step-formula">${steps.join('<br>')}</div></li><li>Ответ: <b>${v}</b>.</li></ol>`};
+  }
+},
+{ id:"combi", title:"Перебор слов (комбинаторика)", tag:"задание 9", xp:14,
+  gen(){
+    const letters=pick([['А','Б','В'],['Х','О','Р'],['К','И','Т'],['А','Б','В','Г'],['М','Н','О','П']]);
+    const K=letters.length, N=R(3,4);
+    if(pick([1,2])===1){ const total=Math.pow(K,N);
+      return {q:`Сколько различных слов длиной <b>${N}</b> можно составить из букв <b>${letters.join(', ')}</b> (буквы могут повторяться)?`, a:total,
+        sol:`<ol><li>На каждую из ${N} позиций — любая из ${K} букв.</li>
+        <li><div class="step-formula">${Array(N).fill(K).join(' × ')} = ${K}<sup>${N}</sup> = <b>${total}</b></div></li></ol>`};
+    } else { const m=2, total=m*Math.pow(K,N-1), first=letters.slice(0,m);
+      return {q:`Сколько слов длиной <b>${N}</b> из букв <b>${letters.join(', ')}</b> начинаются с буквы <b>${first.join('</b> или <b>')}</b> (буквы могут повторяться)?`, a:total,
+        sol:`<ol><li>Первая позиция — ${m} варианта (${first.join(', ')}), остальные ${N-1} — по ${K} букв.</li>
+        <li><div class="step-formula">${m} × ${K}<sup>${N-1}</sup> = ${m} × ${Math.pow(K,N-1)} = <b>${total}</b></div></li></ol>`};
+    }
+  }
+}
+]};
+</script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+/* ===== Общий игровой движок обучалок ОГЭ ===== */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.55; font-size:16px}
+
+/* ---------- ШАПКА + HUD ---------- */
+.topbar{position:sticky; top:0; z-index:40; background:rgba(15,20,25,.97); backdrop-filter:blur(8px); border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1000px; margin:0 auto; padding:9px 16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.brand{font-weight:800; color:var(--accent); font-size:17px; white-space:nowrap}
+.home{color:var(--muted); text-decoration:none; font-size:13px; font-weight:600; border:1px solid var(--border); border-radius:8px; padding:6px 10px; white-space:nowrap}
+.home:hover{color:var(--ink)}
+.tabs{display:flex; gap:6px; flex-wrap:wrap}
+.tab{background:var(--panel2); color:var(--ink); border:1px solid var(--border); border-radius:9px; padding:8px 13px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap}
+.tab.active{background:var(--accent); color:var(--on-accent); border-color:var(--accent)}
+.tab .nb{display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; font-size:11px; border-radius:10px; background:rgba(255,255,255,.18)}
+.ref-btn{background:var(--yellow); color:#1a1320; border:none; border-radius:9px; padding:8px 12px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap}
+.spacer{flex:1}
+
+/* HUD: уровень, XP-бар, комбо, звук */
+.hud{display:flex; align-items:center; gap:12px; width:100%; padding:8px 4px 2px}
+.lvl{display:flex; align-items:center; gap:9px}
+.lvl-badge{width:40px; height:40px; flex:none; border-radius:12px; display:grid; place-items:center; font-weight:800; font-size:18px;
+  background:linear-gradient(135deg,var(--accent),var(--purple)); color:#0a0f14; box-shadow:0 4px 14px -4px var(--accent); position:relative}
+.lvl-badge.bump{animation:bump .5s}
+.lvl-meta{display:flex; flex-direction:column; line-height:1.15}
+.lvl-rank{font-size:13px; font-weight:700; color:var(--ink)}
+.lvl-sub{font-size:11px; color:var(--muted)}
+.xpwrap{flex:1; min-width:120px}
+.xpbar{height:10px; border-radius:6px; background:var(--panel2); border:1px solid var(--border); overflow:hidden}
+.xpfill{height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--green)); border-radius:6px; transition:width .5s cubic-bezier(.2,.9,.3,1)}
+.xptext{font-size:11px; color:var(--muted); margin-top:3px}
+.combo{display:flex; align-items:center; gap:5px; font-weight:800; font-size:15px; color:var(--yellow); min-width:54px; justify-content:flex-end; transition:transform .15s}
+.combo.hot{color:#ff8a3d} .combo.pulse{animation:pulse .35s}
+.combo.zero{opacity:.35; color:var(--muted)}
+.sound-btn{background:var(--panel2); border:1px solid var(--border); color:var(--ink); border-radius:9px; width:38px; height:38px; font-size:17px; cursor:pointer}
+
+.wrap{max-width:1000px; margin:0 auto; padding:20px 16px 100px}
+.view{display:none} .view.active{display:block; animation:fade .25s}
+
+/* ---------- ТИПОГРАФИКА ---------- */
+h1{font-size:26px; color:var(--accent); margin:0 0 8px}
+h2{font-size:22px; color:var(--accent); border-left:5px solid var(--accent); padding-left:13px; margin:26px 0 14px}
+p{margin:10px 0} .lead{color:var(--muted); font-size:17px}
+code{background:var(--panel2); padding:2px 7px; border-radius:6px; font-family:Consolas,monospace; font-size:.9em; color:var(--green)}
+pre{background:var(--code); border:1px solid var(--border); border-radius:12px; padding:14px 16px; overflow-x:auto; font-family:Consolas,"JetBrains Mono",monospace; font-size:14px; line-height:1.55; margin:12px 0}
+pre code{background:none; padding:0; color:#e6edf3}
+.kw{color:#ff7b72} .str{color:#a5d6ff} .num{color:#79c0ff} .fn{color:#d2a8ff} .cm{color:#8b949e; font-style:italic}
+table{border-collapse:collapse; width:100%; margin:12px 0}
+th,td{border:1px solid var(--border); padding:7px 11px; text-align:center}
+th{background:var(--panel2); color:var(--accent)}
+.note{background:rgba(120,180,255,.08); border-left:4px solid var(--accent); border-radius:8px; padding:11px 16px; margin:14px 0}
+.warn{background:rgba(248,113,113,.09); border-left-color:var(--red)}
+.tip{background:rgba(74,222,128,.09); border-left-color:var(--green)}
+.analogy{background:var(--analogy-bg); border-left:4px solid var(--purple); padding:10px 16px; border-radius:8px; margin:12px 0}
+.step-formula{background:var(--code); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:8px 0; font-family:Consolas,monospace; color:var(--yellow); font-size:15px}
+details{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:2px 16px; margin:14px 0}
+summary{cursor:pointer; font-weight:600; color:var(--yellow); padding:11px 0; list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▶ "; color:var(--accent); font-size:.8em}
+details[open] summary::before{content:"▼ "}
+
+/* ---------- КАРТОЧКИ ЗАДАНИЙ ---------- */
+.task{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:8px 20px 20px; margin:18px 0; transition:border-color .2s}
+.task.lit{border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset}
+.task h3{color:var(--yellow); display:flex; align-items:center; gap:9px; flex-wrap:wrap; font-size:18px; margin:14px 0 6px}
+.medal{font-size:18px}
+.streak{font-size:12px; color:var(--green); font-weight:700; margin-left:auto; background:var(--panel2); border:1px solid var(--border); padding:3px 9px; border-radius:20px}
+.qbox{background:var(--code); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin:12px 0; font-size:16px}
+.qbox b{color:var(--accent)} .qbox i{color:var(--ink)}
+.lbl{font-size:12px; color:var(--muted); margin:14px 0 4px; text-transform:uppercase; letter-spacing:.5px}
+input.ans{width:100%; max-width:280px; background:var(--code); color:var(--ink); border:1px solid var(--border); border-radius:10px; font-family:Consolas,monospace; font-size:17px; padding:11px 14px}
+input.ans:focus{outline:none; border-color:var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap}
+button.check{background:var(--accent); color:var(--on-accent); border:none; border-radius:10px; padding:11px 22px; font-size:15px; font-weight:700; cursor:pointer; transition:transform .1s}
+button.check:active{transform:scale(.96)}
+.ghost{background:var(--panel2); color:var(--ink); border:1px solid var(--border); border-radius:10px; padding:11px 16px; font-size:14px; font-weight:600; cursor:pointer}
+.ghost:hover{border-color:var(--accent)}
+.verdict{margin-top:12px; font-weight:700; min-height:22px} .verdict.ok{color:var(--green)} .verdict.no{color:var(--red)}
+.qbox.shake{animation:shake .4s}
+.solbox{margin-top:14px; background:var(--panel2); border:1px solid var(--border); border-left:4px solid var(--green); border-radius:10px; padding:4px 18px; animation:fade .25s}
+.solbox h4{color:var(--green); margin:14px 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.5px}
+.solbox ol{margin:8px 0; padding-left:22px} .solbox li{margin:7px 0}
+.mc-opts{display:flex; flex-direction:column; gap:8px; margin:12px 0}
+.mc-opt{text-align:left; background:var(--panel2); color:var(--ink); border:1px solid var(--border); border-radius:10px; padding:11px 16px; font-size:16px; cursor:pointer; transition:transform .1s, border-color .15s}
+.mc-opt:hover{border-color:var(--accent)} .mc-opt:active{transform:scale(.99)}
+.mc-opt.right{background:rgba(74,222,128,.18); border-color:var(--green)}
+.mc-opt.wrong{background:rgba(248,113,113,.16); border-color:var(--red)}
+.grid-road{display:inline-block; margin:6px 0}
+.grid-road td,.grid-road th{min-width:38px; font-family:Consolas,monospace}
+
+/* всплывающая награда XP */
+.xp-pop{position:fixed; z-index:90; pointer-events:none; font-weight:800; font-size:20px; color:var(--green);
+  text-shadow:0 2px 8px rgba(0,0,0,.6); animation:xpfloat 1s ease-out forwards}
+.xp-pop .mx{color:var(--yellow); font-size:15px}
+
+/* ---------- БЛИЦ ---------- */
+.blitz-start{text-align:center; background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:30px 24px; margin:18px 0}
+.blitz-start .big{font-size:54px; margin-bottom:8px}
+.blitz-best{font-size:15px; color:var(--yellow); font-weight:700; margin:10px 0}
+.btn-big{background:var(--accent); color:var(--on-accent); border:none; border-radius:12px; padding:14px 32px; font-size:18px; font-weight:800; cursor:pointer; margin-top:8px}
+.btn-big:active{transform:scale(.97)}
+.blitz-hud{display:flex; align-items:center; gap:14px; margin:6px 0 14px; flex-wrap:wrap}
+.timer-wrap{flex:1; min-width:140px}
+.timer-bar{height:14px; border-radius:8px; background:var(--panel2); border:1px solid var(--border); overflow:hidden}
+.timer-fill{height:100%; width:100%; background:linear-gradient(90deg,var(--green),var(--yellow)); transition:width 1s linear}
+.timer-fill.low{background:linear-gradient(90deg,var(--red),var(--yellow))}
+.hearts{font-size:20px; letter-spacing:2px}
+.score-pill{font-weight:800; font-size:18px; color:var(--accent); background:var(--panel2); border:1px solid var(--border); padding:5px 14px; border-radius:20px}
+.blitz-end{text-align:center; background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:30px 24px; margin:18px 0}
+.blitz-end .score-num{font-size:64px; font-weight:900; color:var(--accent); line-height:1}
+.newrec{color:var(--yellow); font-weight:800; font-size:18px; margin:8px 0; animation:pulse .6s infinite alternate}
+
+/* ---------- НАГРАДЫ ---------- */
+.ach-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin:16px 0}
+.ach{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 14px; text-align:center; opacity:.45; filter:grayscale(.8); transition:transform .15s}
+.ach.got{opacity:1; filter:none; border-color:var(--accent); box-shadow:0 8px 24px -12px var(--accent)}
+.ach .ico{font-size:38px} .ach .t{font-weight:700; font-size:14px; margin:6px 0 3px} .ach .d{font-size:12px; color:var(--muted)}
+.ach.got .t{color:var(--accent)}
+
+/* всплывающий тост ачивки */
+.toast{position:fixed; left:50%; top:74px; transform:translateX(-50%) translateY(-20px); z-index:95; opacity:0;
+  background:var(--panel); border:1px solid var(--accent); border-radius:14px; padding:12px 18px; display:flex; gap:12px; align-items:center;
+  box-shadow:0 12px 40px -10px rgba(0,0,0,.7); transition:all .35s; max-width:90vw}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.toast .ico{font-size:30px} .toast .tt{font-size:11px; color:var(--yellow); text-transform:uppercase; letter-spacing:.5px; font-weight:700}
+.toast .tn{font-weight:700; font-size:15px}
+
+/* level-up модалка */
+.lvlup-ov{position:fixed; inset:0; z-index:97; background:rgba(0,0,0,.6); display:grid; place-items:center; opacity:0; pointer-events:none; transition:opacity .3s}
+.lvlup-ov.show{opacity:1; pointer-events:auto}
+.lvlup{background:var(--panel); border:1px solid var(--accent); border-radius:20px; padding:30px 36px; text-align:center; transform:scale(.8); transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.lvlup-ov.show .lvlup{transform:scale(1)}
+.lvlup .big{font-size:60px} .lvlup h2{border:none; padding:0; margin:6px 0; color:var(--accent)}
+.lvlup .rank{font-size:18px; color:var(--yellow); font-weight:700}
+.lvlup button{margin-top:16px; background:var(--accent); color:var(--on-accent); border:none; border-radius:10px; padding:11px 26px; font-weight:700; font-size:15px; cursor:pointer}
+
+#confetti{position:fixed; inset:0; z-index:96; pointer-events:none}
+
+.progress{font-size:14px; color:var(--muted); margin:6px 0 16px} .progress b{color:var(--green)}
+
+/* ---------- ШТОРКА ---------- */
+.overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:60; opacity:0; pointer-events:none; transition:opacity .2s}
+.overlay.open{opacity:1; pointer-events:auto}
+.drawer{position:fixed; top:0; right:0; height:100%; width:440px; max-width:92vw; background:var(--panel); border-left:1px solid var(--border); z-index:70; transform:translateX(100%); transition:transform .25s; overflow-y:auto; box-shadow:-10px 0 40px rgba(0,0,0,.4)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{position:sticky; top:0; background:var(--panel2); padding:14px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border)}
+.drawer-head h3{margin:0; color:var(--yellow)}
+.drawer-close{background:none; border:none; color:var(--ink); font-size:24px; cursor:pointer; line-height:1}
+.drawer-body{padding:16px 18px 60px} .drawer-body h4{color:var(--accent); margin:18px 0 6px}
+footer{text-align:center; color:var(--muted); margin-top:30px; font-size:14px}
+
+/* ---------- АНИМАЦИИ ---------- */
+@keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes xpfloat{0%{opacity:0; transform:translateY(0) scale(.7)}20%{opacity:1; transform:translateY(-10px) scale(1.1)}100%{opacity:0; transform:translateY(-60px) scale(1)}}
+
+@media (max-width:640px){
+  .brand{font-size:14px} .tab{padding:7px 9px; font-size:12px} .ref-btn{padding:7px 9px; font-size:12px}
+  .home{padding:5px 8px; font-size:12px}
+  .wrap{padding:14px 12px 90px} h2{font-size:19px}
+  table{font-size:13px} .drawer{width:100%}
+  input.ans{font-size:16px; max-width:100%}
+  .lvl-badge{width:36px; height:36px; font-size:16px}
+  .ach-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+}
