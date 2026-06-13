@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python с нуля — обучалка к зачёту</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2029; --panel2:#222a35; --ink:#e6edf3;
+    --muted:#9aa7b4; --accent:#4cc9f0; --green:#4ade80; --yellow:#fbbf24;
+    --red:#f87171; --purple:#c084fc; --code:#0d1117; --border:#2d3641;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6; font-size:17px;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:24px 18px 120px}
+  header{text-align:center; padding:36px 0 20px; border-bottom:1px solid var(--border); margin-bottom:24px}
+  header h1{font-size:34px; margin:0 0 8px; color:var(--accent)}
+  header p{color:var(--muted); margin:0; font-size:18px}
+  nav{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:18px 22px; margin-bottom:30px;
+  }
+  nav h3{margin:0 0 12px; font-size:16px; color:var(--yellow); text-transform:uppercase; letter-spacing:.5px}
+  nav ol{margin:0; padding-left:22px; columns:2; column-gap:30px}
+  nav a{color:var(--ink); text-decoration:none}
+  nav a:hover{color:var(--accent); text-decoration:underline}
+  section{margin-bottom:46px; scroll-margin-top:18px}
+  h2{
+    font-size:26px; color:var(--accent); border-left:5px solid var(--accent);
+    padding-left:14px; margin:0 0 18px;
+  }
+  h3{font-size:20px; color:var(--purple); margin:28px 0 10px}
+  p{margin:12px 0}
+  .lead{font-size:18px; color:var(--muted)}
+  code{background:var(--panel2); padding:2px 7px; border-radius:6px; font-family:"JetBrains Mono",Consolas,monospace; font-size:.9em; color:var(--green)}
+  pre{
+    background:var(--code); border:1px solid var(--border); border-radius:12px;
+    padding:18px 20px; overflow-x:auto; font-family:"JetBrains Mono",Consolas,monospace;
+    font-size:15px; line-height:1.55; margin:14px 0; position:relative;
+  }
+  pre code{background:none; padding:0; color:#e6edf3; font-size:inherit}
+  .kw{color:#ff7b72} .str{color:#a5d6ff} .num{color:#79c0ff}
+  .fn{color:#d2a8ff} .cm{color:#8b949e; font-style:italic} .bi{color:#ffa657}
+  .note{
+    background:rgba(76,201,240,.08); border-left:4px solid var(--accent);
+    border-radius:8px; padding:12px 16px; margin:16px 0;
+  }
+  .warn{background:rgba(248,113,113,.08); border-left:4px solid var(--red)}
+  .tip{background:rgba(74,222,128,.08); border-left:4px solid var(--green)}
+  .io{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0}
+  .io > div{flex:1; min-width:200px; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden}
+  .io h4{margin:0; padding:8px 14px; font-size:13px; background:var(--panel2); color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+  .io pre{margin:0; border:none; border-radius:0; background:var(--code)}
+  details{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:4px 18px; margin:16px 0}
+  summary{cursor:pointer; font-weight:600; color:var(--yellow); padding:12px 0; list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▶ "; color:var(--accent); font-size:.8em}
+  details[open] summary::before{content:"▼ "}
+  .task{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:4px 24px 20px; margin:22px 0}
+  .task > h3:first-child{color:var(--yellow); margin-top:18px}
+  .badge{display:inline-block; background:var(--purple); color:#1a1320; font-size:12px; font-weight:700; padding:3px 10px; border-radius:20px; vertical-align:middle; margin-left:8px}
+  table{border-collapse:collapse; width:100%; margin:14px 0}
+  th,td{border:1px solid var(--border); padding:8px 12px; text-align:left}
+  th{background:var(--panel2); color:var(--accent)}
+  .step{counter-reset:none; padding-left:0; list-style:none; margin:14px 0}
+  .step li{margin:10px 0; padding-left:34px; position:relative}
+  .step li::before{
+    content:counter(stepc); counter-increment:stepc;
+    position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%;
+    background:var(--accent); color:#0d1117; font-weight:700; font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .step{counter-reset:stepc}
+  footer{text-align:center; color:var(--muted); padding-top:30px; border-top:1px solid var(--border); font-size:15px}
+  kbd{background:var(--panel2); border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; padding:1px 7px; font-family:monospace; font-size:.85em}
+  /* ---- ТЕЛЕФОН ---- */
+  @media (max-width:640px){
+    body{font-size:16px}
+    .wrap{padding:16px 12px 80px}
+    header{padding:22px 0 14px}
+    header h1{font-size:25px}
+    header p{font-size:16px}
+    nav{padding:14px 16px}
+    nav ol{columns:1; padding-left:20px}
+    h2{font-size:21px}
+    h3{font-size:18px}
+    pre{font-size:13px; padding:12px 12px}
+    .io{gap:10px}
+    .io > div{min-width:100%}
+    table{font-size:14px; display:block; overflow-x:auto}
+    th,td{padding:6px 8px}
+    .task{padding:4px 15px 16px}
+    #pg-code,#pg-stdin{font-size:16px}
+    #pg-run{width:100%; padding:13px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>🐍 Python с нуля</h1>
+  <p>Обучалка к зачёту: основы + <code>for</code>, <code>while</code>, <code>if/else</code>, списки</p>
+</header>
+
+<nav>
+  <h3>📚 Содержание</h3>
+  <ol>
+    <li><a href="#vvod">Ввод и вывод</a></li>
+    <li><a href="#tipy">Типы данных и числа</a></li>
+    <li><a href="#bool">True / False и условия</a></li>
+    <li><a href="#if">if / elif / else</a></li>
+    <li><a href="#spiski">Списки (list)</a></li>
+    <li><a href="#for">Цикл for и range</a></li>
+    <li><a href="#while">Цикл while и break</a></li>
+    <li><a href="#stroki">Строки: split, join, count</a></li>
+    <li><a href="#comp">Списочные выражения</a></li>
+    <li><a href="#zadachi">🎯 Разбор задач зачёта</a></li>
+    <li><a href="#shpora">Шпаргалка</a></li>
+    <li><a href="#playground">▶️ Песочница (запуск кода)</a></li>
+  </ol>
+</nav>
+
+<!-- ===================== ВВОД-ВЫВОД ===================== -->
+<section id="vvod">
+  <h2>1. Ввод и вывод</h2>
+  <p class="lead">Программа общается с человеком: <b>читает</b> данные и <b>печатает</b> ответ.</p>
+
+  <h3>print() — печать на экран</h3>
+<pre><code><span class="fn">print</span>(<span class="str">"Привет!"</span>)        <span class="cm"># Привет!</span>
+<span class="fn">print</span>(<span class="num">2</span> + <span class="num">2</span>)            <span class="cm"># 4</span>
+<span class="fn">print</span>(<span class="str">"Сумма:"</span>, <span class="num">5</span>)      <span class="cm"># Сумма: 5  (запятая ставит пробел)</span></code></pre>
+
+  <h3>input() — чтение строки</h3>
+  <p><code>input()</code> <b>всегда</b> возвращает строку (текст), даже если вы ввели число.</p>
+<pre><code>name = <span class="fn">input</span>()
+<span class="fn">print</span>(<span class="str">"Привет, "</span> + name)</code></pre>
+  <div class="note warn">⚠️ Если ввели <code>5</code>, то <code>input()</code> даст строку <code>"5"</code>, а не число. Чтобы считать математически — оборачивайте в <code>int()</code>.</div>
+
+<pre><code>n = <span class="fn">int</span>(<span class="fn">input</span>())   <span class="cm"># строку "5" превратили в число 5</span>
+<span class="fn">print</span>(n * <span class="num">2</span>)        <span class="cm"># 10</span></code></pre>
+</section>
+
+<!-- ===================== ТИПЫ ===================== -->
+<section id="tipy">
+  <h2>2. Типы данных</h2>
+  <table>
+    <tr><th>Тип</th><th>Что это</th><th>Пример</th></tr>
+    <tr><td><code>str</code></td><td>строка (текст)</td><td><code>"кошка"</code>, <code>"123"</code></td></tr>
+    <tr><td><code>int</code></td><td>целое число</td><td><code>42</code>, <code>-7</code></td></tr>
+    <tr><td><code>float</code></td><td>дробное число</td><td><code>3.14</code></td></tr>
+    <tr><td><code>bool</code></td><td>True / False</td><td><code>True</code></td></tr>
+    <tr><td><code>list</code></td><td>список</td><td><code>[1, 2, 3]</code></td></tr>
+  </table>
+  <h3>Превращения типов</h3>
+<pre><code><span class="fn">int</span>(<span class="str">"5"</span>)     <span class="cm"># 5    — строка → число</span>
+<span class="fn">str</span>(<span class="num">5</span>)       <span class="cm"># "5"  — число → строка</span>
+<span class="fn">len</span>(<span class="str">"кот"</span>)  <span class="cm"># 3    — длина строки</span></code></pre>
+  <div class="tip note">💡 <code>str(число)</code> часто нужен, чтобы проверить «есть ли внутри числа цифра 0»: <code>"0" in str(105)</code> → True.</div>
+</section>
+
+<!-- ===================== BOOL ===================== -->
+<section id="bool">
+  <h2>3. True / False — логика</h2>
+  <p>Любое сравнение даёт <code>True</code> (правда) или <code>False</code> (ложь).</p>
+<pre><code><span class="fn">print</span>(<span class="num">5</span> &gt; <span class="num">3</span>)     <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="num">5</span> == <span class="num">5</span>)    <span class="cm"># True  (== это «равно»)</span>
+<span class="fn">print</span>(<span class="num">5</span> != <span class="num">2</span>)    <span class="cm"># True  (!= это «не равно»)</span>
+<span class="fn">print</span>(<span class="str">"кот"</span> <span class="kw">in</span> [<span class="str">"кот"</span>, <span class="str">"пёс"</span>])  <span class="cm"># True — «есть ли в списке»</span></code></pre>
+
+  <table>
+    <tr><th>Оператор</th><th>Значение</th></tr>
+    <tr><td><code>==</code></td><td>равно</td></tr>
+    <tr><td><code>!=</code></td><td>не равно</td></tr>
+    <tr><td><code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code></td><td>больше / меньше</td></tr>
+    <tr><td><code>in</code></td><td>содержится в</td></tr>
+    <tr><td><code>and</code></td><td>И (оба условия верны)</td></tr>
+    <tr><td><code>or</code></td><td>ИЛИ (хотя бы одно)</td></tr>
+    <tr><td><code>not</code></td><td>НЕ (наоборот)</td></tr>
+  </table>
+</section>
+
+<!-- ===================== IF ===================== -->
+<section id="if">
+  <h2>4. if / elif / else — ветвление</h2>
+  <p>Программа выбирает, что делать, в зависимости от условия. <b>Отступ (4 пробела) обязателен!</b></p>
+<pre><code>age = <span class="fn">int</span>(<span class="fn">input</span>())
+
+<span class="kw">if</span> age &gt;= <span class="num">18</span>:
+    <span class="fn">print</span>(<span class="str">"Взрослый"</span>)
+<span class="kw">elif</span> age &gt;= <span class="num">14</span>:
+    <span class="fn">print</span>(<span class="str">"Подросток"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Ребёнок"</span>)</code></pre>
+  <div class="note">📌 <code>if</code> — проверь первым. <code>elif</code> — иначе проверь ещё. <code>else</code> — во всех остальных случаях. <code>elif</code> и <code>else</code> не обязательны.</div>
+</section>
+
+<!-- ===================== СПИСКИ ===================== -->
+<section id="spiski">
+  <h2>5. Списки (list)</h2>
+  <p>Список — это «коробка», где лежит много значений по порядку. Нумерация <b>с нуля</b>.</p>
+<pre><code>fruits = [<span class="str">"яблоко"</span>, <span class="str">"банан"</span>, <span class="str">"вишня"</span>]
+<span class="cm">#  индекс:      0          1          2</span>
+
+<span class="fn">print</span>(fruits[<span class="num">0</span>])     <span class="cm"># яблоко  (первый)</span>
+<span class="fn">print</span>(fruits[-<span class="num">1</span>])    <span class="cm"># вишня   (последний)</span>
+<span class="fn">print</span>(<span class="fn">len</span>(fruits))  <span class="cm"># 3       (сколько элементов)</span></code></pre>
+
+  <h3>Главные методы списков</h3>
+<pre><code>spisok = []                      <span class="cm"># пустой список</span>
+spisok.<span class="fn">append</span>(<span class="str">"кот"</span>)          <span class="cm"># добавить в конец → ["кот"]</span>
+spisok.<span class="fn">append</span>(<span class="str">"пёс"</span>)          <span class="cm"># → ["кот", "пёс"]</span>
+
+<span class="fn">print</span>(<span class="str">"пёс"</span> <span class="kw">in</span> spisok)        <span class="cm"># True  — есть ли элемент</span>
+<span class="fn">print</span>(spisok.<span class="fn">index</span>(<span class="str">"пёс"</span>))   <span class="cm"># 1     — на каком месте стоит</span>
+<span class="fn">print</span>(spisok.<span class="fn">count</span>(<span class="str">"кот"</span>))   <span class="cm"># 1     — сколько раз встречается</span></code></pre>
+  <div class="note warn">⚠️ <code>.index()</code> упадёт с ошибкой, если элемента нет. Поэтому сначала проверяют <code>if x in spisok:</code>.</div>
+</section>
+
+<!-- ===================== FOR ===================== -->
+<section id="for">
+  <h2>6. Цикл for — повтор по элементам</h2>
+  <p><code>for</code> перебирает элементы по очереди.</p>
+<pre><code><span class="kw">for</span> fruit <span class="kw">in</span> [<span class="str">"яблоко"</span>, <span class="str">"банан"</span>]:
+    <span class="fn">print</span>(fruit)
+<span class="cm"># яблоко</span>
+<span class="cm"># банан</span></code></pre>
+
+  <h3>range() — числовые последовательности</h3>
+<pre><code><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):       <span class="cm"># 0, 1, 2, 3, 4  (5 не входит!)</span>
+    <span class="fn">print</span>(i)
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>):    <span class="cm"># 1, 2, 3, 4, 5  (от 1 до 6, 6 не входит)</span>
+    <span class="fn">print</span>(i)</code></pre>
+  <div class="tip note">💡 Чтобы получить числа <b>от a до b включительно</b>, пишут <code>range(a, b + 1)</code>. Это часто встречается в задачах «диапазон».</div>
+
+  <h3>Накопление в список через for</h3>
+<pre><code>result = []
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>):
+    <span class="kw">if</span> i % <span class="num">2</span> == <span class="num">0</span>:        <span class="cm"># % — остаток от деления. ==0 значит чётное</span>
+        result.<span class="fn">append</span>(i)
+<span class="fn">print</span>(result)             <span class="cm"># [2, 4]</span></code></pre>
+</section>
+
+<!-- ===================== WHILE ===================== -->
+<section id="while">
+  <h2>7. Цикл while — пока условие верно</h2>
+  <p><code>while</code> повторяет тело, пока условие <code>True</code>. Используется, когда заранее <b>не знаем</b>, сколько раз повторять.</p>
+<pre><code>n = <span class="num">1</span>
+<span class="kw">while</span> n &lt;= <span class="num">3</span>:
+    <span class="fn">print</span>(n)
+    n = n + <span class="num">1</span>      <span class="cm"># ВАЖНО менять переменную, иначе цикл вечный!</span>
+<span class="cm"># 1, 2, 3</span></code></pre>
+
+  <h3>Чтение «до стоп-слова» — самый частый приём на зачёте</h3>
+<pre><code>data = []
+<span class="kw">while</span> <span class="kw">True</span>:                  <span class="cm"># бесконечный цикл...</span>
+    x = <span class="fn">input</span>()
+    <span class="kw">if</span> x == <span class="str">"стоп"</span>:           <span class="cm"># ...пока не встретим стоп-слово</span>
+        <span class="kw">break</span>               <span class="cm"># break — выйти из цикла немедленно</span>
+    data.<span class="fn">append</span>(x)
+<span class="fn">print</span>(data)</code></pre>
+
+  <h3>Чтение до пустой строки</h3>
+<pre><code>data = []
+line = <span class="fn">input</span>()
+<span class="kw">while</span> line != <span class="str">""</span>:        <span class="cm"># пока строка не пустая</span>
+    data.<span class="fn">append</span>(line)
+    line = <span class="fn">input</span>()
+<span class="cm"># при пустом Enter цикл закончится</span></code></pre>
+  <div class="note">📌 <code>break</code> — выйти из цикла. <code>True</code> в <code>while True</code> — заведомо вечный цикл, который останавливаем сами через <code>break</code>.</div>
+</section>
+
+<!-- ===================== СТРОКИ ===================== -->
+<section id="stroki">
+  <h2>8. Строки: split, join, count, lower</h2>
+
+  <h3>split() — разбить строку на список слов</h3>
+<pre><code><span class="str">"кот пёс мышь"</span>.<span class="fn">split</span>()          <span class="cm"># ["кот", "пёс", "мышь"]  по пробелам</span>
+<span class="str">"a : b : c"</span>.<span class="fn">split</span>(<span class="str">" : "</span>)      <span class="cm"># ["a", "b", "c"]  по разделителю " : "</span></code></pre>
+
+  <h3>join() — собрать список обратно в строку</h3>
+<pre><code><span class="str">"-"</span>.<span class="fn">join</span>([<span class="str">"кот"</span>, <span class="str">"пёс"</span>])      <span class="cm"># "кот-пёс"</span>
+<span class="str">"; "</span>.<span class="fn">join</span>([<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>])   <span class="cm"># "a; b; c"</span></code></pre>
+  <div class="note">📌 <code>split</code> = строка → список. <code>join</code> = список → строка. Это пара «туда-обратно».</div>
+
+  <h3>count() и lower()</h3>
+<pre><code><span class="str">"Привет"</span>.<span class="fn">lower</span>()          <span class="cm"># "привет"  — все буквы маленькие</span>
+<span class="str">"кошка"</span>.<span class="fn">count</span>(<span class="str">"к"</span>)        <span class="cm"># 2  — сколько раз буква в слове</span></code></pre>
+  <div class="tip note">💡 <code>.lower()</code> нужен, когда регистр не важен: «Кот» и «кот» должны считаться одинаково.</div>
+</section>
+
+<!-- ===================== СПИСОЧНЫЕ ВЫРАЖЕНИЯ ===================== -->
+<section id="comp">
+  <h2>9. Списочные выражения (list comprehension)</h2>
+  <p class="lead">Способ создать список одной строкой. На зачёте часто пишут: «обязательно списочное выражение».</p>
+
+  <h3>Как читать формулу</h3>
+<pre><code>[ <span class="purple">выражение</span> <span class="kw">for</span> элемент <span class="kw">in</span> последовательность <span class="kw">if</span> условие ]
+<span class="cm">#   что кладём        перебираем            фильтр (необязателен)</span></code></pre>
+
+  <p>Один и тот же код двумя способами:</p>
+  <div class="io">
+    <div>
+      <h4>Через for (длинно)</h4>
+<pre><code>res = []
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>,<span class="num">6</span>):
+    <span class="kw">if</span> i % <span class="num">2</span>==<span class="num">0</span>:
+        res.<span class="fn">append</span>(i)</code></pre>
+    </div>
+    <div>
+      <h4>Списочное выражение (коротко)</h4>
+<pre><code>res = [i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>,<span class="num">6</span>) <span class="kw">if</span> i%<span class="num">2</span>==<span class="num">0</span>]
+<span class="cm"># [2, 4] — то же самое!</span></code></pre>
+    </div>
+  </div>
+
+  <h3>Примеры</h3>
+<pre><code>[x * <span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]]              <span class="cm"># [2, 4, 6]</span>
+[i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>) <span class="kw">if</span> i &gt; <span class="num">5</span>]        <span class="cm"># [6, 7, 8, 9]</span>
+[<span class="fn">ord</span>(c) <span class="kw">for</span> c <span class="kw">in</span> <span class="str">"abc"</span>]               <span class="cm"># [97, 98, 99] коды букв</span></code></pre>
+  <div class="tip note">💡 <code>ord("A")</code> = 65 — числовой код символа. <code>sum([...])</code> — сумма всех чисел списка.</div>
+</section>
+
+<!-- ===================== ЗАДАЧИ ===================== -->
+<section id="zadachi">
+  <h2>🎯 10. Разбор задач зачёта</h2>
+  <p class="lead">Каждая задача: условие → идея → код → объяснение по шагам. Сначала попробуйте решить сами, потом раскрывайте подсказку.</p>
+
+  <!-- Задача 1 -->
+  <div class="task">
+    <h3>Задача 1. Свободные кассы <span class="badge">for + range</span></h3>
+    <p>Вводятся номера касс с клиентами (до пустой строки). Нужно вывести <b>свободные</b> кассы — числа от 1 до наибольшего введённого, которых нет в списке. По одному в строке, по возрастанию.</p>
+    <div class="io">
+      <div><h4>Ввод</h4><pre><code>3
+5
+11
+7
+12</code></pre></div>
+      <div><h4>Вывод</h4><pre><code>1
+2
+4
+6
+8
+9
+10</code></pre></div>
+    </div>
+    <details>
+      <summary>Идея решения</summary>
+      <ol class="step">
+        <li>Считать все числа в список, пока строка не пустая.</li>
+        <li>Найти максимум — это верхняя граница диапазона.</li>
+        <li>Пройти по числам от 1 до максимума и вывести те, которых <b>нет</b> в списке.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Решение</summary>
+<pre><code>busy = []
+line = <span class="fn">input</span>()
+<span class="kw">while</span> line != <span class="str">""</span>:          <span class="cm"># читаем до пустой строки</span>
+    busy.<span class="fn">append</span>(<span class="fn">int</span>(line))  <span class="cm"># строку → число и в список</span>
+    line = <span class="fn">input</span>()
+
+top = <span class="fn">max</span>(busy)               <span class="cm"># наибольшее число</span>
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, top + <span class="num">1</span>):  <span class="cm"># от 1 до top включительно</span>
+    <span class="kw">if</span> i <span class="kw">not</span> <span class="kw">in</span> busy:          <span class="cm"># если кассы нет среди занятых</span>
+        <span class="fn">print</span>(i)              <span class="cm"># она свободна</span></code></pre>
+      <p><b>Ключевое:</b> <code>range(1, top+1)</code> — чтобы top вошёл. <code>not in</code> — «отсутствует в списке».</p>
+    </details>
+  </div>
+
+  <!-- Задача 2 -->
+  <div class="task">
+    <h3>Задача 2. Карусель <span class="badge">списочное выражение</span></h3>
+    <p>Дана строка слов через <code> : </code> и число n. Вывести n слов, чередуя их по кругу, через <code>; </code>.</p>
+    <div class="io">
+      <div><h4>Ввод</h4><pre><code>giraffe : swan : elephant : horse
+7</code></pre></div>
+      <div><h4>Вывод</h4><pre><code>giraffe; swan; elephant; horse; giraffe; swan; elephant</code></pre></div>
+    </div>
+    <details>
+      <summary>Идея решения</summary>
+      <p>Слов 4. Нужно 7 элементов. Если идти по индексам 0,1,2,3,4,5,6 — то после 3 надо снова вернуться к 0. Это делает <b>остаток от деления</b>: <code>i % 4</code> даёт 0,1,2,3,0,1,2 — ровно круг!</p>
+    </details>
+    <details>
+      <summary>Решение</summary>
+<pre><code>words = <span class="fn">input</span>().<span class="fn">split</span>(<span class="str">" : "</span>)   <span class="cm"># ["giraffe","swan","elephant","horse"]</span>
+n = <span class="fn">int</span>(<span class="fn">input</span>())
+
+result = [words[i % <span class="fn">len</span>(words)] <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n)]
+<span class="fn">print</span>(<span class="str">"; "</span>.<span class="fn">join</span>(result))</code></pre>
+      <p><b>Сердце задачи —</b> <code>i % len(words)</code>: индекс всегда «заворачивается» в границы списка, получается зацикливание.</p>
+    </details>
+  </div>
+
+  <!-- Задача 3 -->
+  <div class="task">
+    <h3>Задача 3. Сумма кодов букв <span class="badge">списочное + ord</span></h3>
+    <p>Вводится строка. Вывести сумму кодов (<code>ord()</code>) всех <b>букв</b> строки (не-буквы не учитывать).</p>
+    <div class="io">
+      <div><h4>Ввод</h4><pre><code>Hello! 500</code></pre></div>
+      <div><h4>Вывод</h4><pre><code>500</code></pre></div>
+    </div>
+    <details>
+      <summary>Решение</summary>
+<pre><code>s = <span class="fn">input</span>()
+codes = [<span class="fn">ord</span>(c) <span class="kw">for</span> c <span class="kw">in</span> s <span class="kw">if</span> c.<span class="fn">isalpha</span>()]
+<span class="fn">print</span>(<span class="fn">sum</span>(codes))</code></pre>
+      <p><b>Разбор:</b> <code>c.isalpha()</code> — True только для букв (цифры, пробелы, <code>!</code> отсекаются). <code>ord(c)</code> — код буквы. <code>sum()</code> — складывает весь список.</p>
+      <p>В одну строку: <code>print(sum(ord(c) for c in input() if c.isalpha()))</code></p>
+    </details>
+  </div>
+
+  <!-- Задача 4 -->
+  <div class="task">
+    <h3>Задача 4. Числа с нулями и без <span class="badge">списочное + str</span></h3>
+    <p>Даны две границы диапазона (конец включается). Сначала вывести список чисел, в записи которых <b>есть ноль</b>, затем — список чисел <b>без нуля</b>.</p>
+    <div class="io">
+      <div><h4>Ввод</h4><pre><code>98
+105</code></pre></div>
+      <div><h4>Вывод</h4><pre><code>[100, 101, 102, 103, 104, 105]
+[98, 99]</code></pre></div>
+    </div>
+    <details>
+      <summary>Идея решения</summary>
+      <p>Чтобы узнать, есть ли в числе цифра 0, превращаем число в строку и проверяем <code>"0" in str(число)</code>. Например <code>"0" in str(100)</code> → True.</p>
+    </details>
+    <details>
+      <summary>Решение</summary>
+<pre><code>a = <span class="fn">int</span>(<span class="fn">input</span>())
+b = <span class="fn">int</span>(<span class="fn">input</span>())
+
+<span class="fn">print</span>([i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(a, b+<span class="num">1</span>) <span class="kw">if</span> <span class="str">"0"</span> <span class="kw">in</span> <span class="fn">str</span>(i)])
+<span class="fn">print</span>([i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(a, b+<span class="num">1</span>) <span class="kw">if</span> <span class="str">"0"</span> <span class="kw">not</span> <span class="kw">in</span> <span class="fn">str</span>(i)])</code></pre>
+      <p><b>Ключ:</b> <code>str(i)</code> — число в строку. <code>"0" in ...</code> / <code>"0" not in ...</code> — фильтр. <code>range(a, b+1)</code> — b входит.</p>
+      <p>Здесь <code>print([...])</code> печатает список целиком, в квадратных скобках — это нормально, так и требуется.</p>
+    </details>
+  </div>
+
+  <!-- Задача 5 -->
+  <div class="task">
+    <h3>Задача 5. Завтрак / холодильник <span class="badge">while + index</span></h3>
+    <p>Вводятся продукты в холодильнике до строки <code>That's all!</code>. Потом вводится число — сколько продуктов в рецепте. Для каждого продукта рецепта вывести его индекс в списке холодильника, или <code>-1</code>, если его нет.</p>
+    <div class="io">
+      <div><h4>Ввод</h4><pre><code>egg
+bread
+butter
+milk
+coffee
+jam
+That's all!
+4
+coffee
+sugar
+milk
+bread</code></pre></div>
+      <div><h4>Вывод</h4><pre><code>4
+-1
+3
+1</code></pre></div>
+    </div>
+    <details>
+      <summary>Решение</summary>
+<pre><code>fridge = []
+<span class="kw">while</span> <span class="kw">True</span>:
+    item = <span class="fn">input</span>()
+    <span class="kw">if</span> item == <span class="str">"That's all!"</span>:
+        <span class="kw">break</span>
+    fridge.<span class="fn">append</span>(item)
+
+count = <span class="fn">int</span>(<span class="fn">input</span>())
+<span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(count):
+    product = <span class="fn">input</span>()
+    <span class="kw">if</span> product <span class="kw">in</span> fridge:
+        <span class="fn">print</span>(fridge.<span class="fn">index</span>(product))  <span class="cm"># на каком месте лежит</span>
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(-<span class="num">1</span>)                     <span class="cm"># нет такого</span></code></pre>
+      <p><b>Разбор:</b> <code>while True ... break</code> читает до стоп-слова. Сначала <b>проверяем</b> <code>if product in fridge</code>, и только потом зовём <code>.index()</code> — иначе была бы ошибка. <code>_</code> — имя «ненужной» переменной счётчика.</p>
+    </details>
+  </div>
+
+  <!-- Задача 6 -->
+  <div class="task">
+    <h3>Задача 6. Слова с повторяющимися буквами <span class="badge">for + count + lower</span></h3>
+    <p>Из строки вывести через <code>-</code> только те слова, где есть повторяющаяся буква (регистр не важен).</p>
+    <div class="io">
+      <div><h4>Ввод</h4><pre><code>Hello world Sun Anna</code></pre></div>
+      <div><h4>Вывод</h4><pre><code>Hello-Anna</code></pre></div>
+    </div>
+    <details>
+      <summary>Решение</summary>
+<pre><code>s = <span class="fn">input</span>().<span class="fn">split</span>()
+new_s = []
+<span class="kw">for</span> word <span class="kw">in</span> s:
+    low = word.<span class="fn">lower</span>()           <span class="cm"># регистр не важен</span>
+    <span class="kw">for</span> letter <span class="kw">in</span> low:
+        <span class="kw">if</span> low.<span class="fn">count</span>(letter) &gt; <span class="num">1</span>:  <span class="cm"># буква встречается больше 1 раза</span>
+            new_s.<span class="fn">append</span>(word)       <span class="cm"># берём ОРИГИНАЛ слова</span>
+            <span class="kw">break</span>                   <span class="cm"># нашли — дальше слово не проверяем</span>
+<span class="fn">print</span>(<span class="str">"-"</span>.<span class="fn">join</span>(new_s))</code></pre>
+      <p><b>Зачем break:</b> как только нашли одну повторяющуюся букву, слово уже подходит — нет смысла проверять остальные буквы и добавлять слово дважды.</p>
+    </details>
+  </div>
+
+  <!-- Задача 7 -->
+  <div class="task">
+    <h3>Задача 7. Список цветов без «плохого» <span class="badge">while + for + if</span></h3>
+    <p>Вводятся цвета (пока длина ≤ 15), затем «плохой» цвет. Вывести список всех цветов, кроме плохого.</p>
+    <details>
+      <summary>Решение</summary>
+<pre><code>colors = []
+color = <span class="fn">input</span>()
+<span class="kw">while</span> <span class="fn">len</span>(color) &lt;= <span class="num">15</span>:    <span class="cm"># пока строка не длиннее 15 символов</span>
+    colors.<span class="fn">append</span>(color)
+    color = <span class="fn">input</span>()
+
+bad = <span class="fn">input</span>()
+
+new_colors = [c <span class="kw">for</span> c <span class="kw">in</span> colors <span class="kw">if</span> c != bad]  <span class="cm"># фильтруем плохой</span>
+<span class="fn">print</span>(new_colors)</code></pre>
+      <p>Цикл <code>while</code> с условием по длине — другой способ остановки ввода. Фильтрацию удобно делать списочным выражением <code>if c != bad</code>.</p>
+    </details>
+  </div>
+
+</section>
+
+<!-- ===================== ШПОРА ===================== -->
+<section id="shpora">
+  <h2>📝 11. Шпаргалка на зачёт</h2>
+<pre><code><span class="cm"># --- ВВОД ---</span>
+s = <span class="fn">input</span>()                 <span class="cm"># строка</span>
+n = <span class="fn">int</span>(<span class="fn">input</span>())            <span class="cm"># число</span>
+words = <span class="fn">input</span>().<span class="fn">split</span>()       <span class="cm"># список слов по пробелам</span>
+parts = <span class="fn">input</span>().<span class="fn">split</span>(<span class="str">" : "</span>) <span class="cm"># по разделителю</span>
+
+<span class="cm"># --- ЧТЕНИЕ ДО СТОП-СЛОВА / ПУСТОЙ СТРОКИ ---</span>
+data = []
+<span class="kw">while</span> <span class="kw">True</span>:
+    x = <span class="fn">input</span>()
+    <span class="kw">if</span> x == <span class="str">"стоп"</span>: <span class="kw">break</span>   <span class="cm"># или: if x == "": break</span>
+    data.<span class="fn">append</span>(x)
+
+<span class="cm"># --- ДИАПАЗОН ВКЛЮЧИТЕЛЬНО ---</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(a, b + <span class="num">1</span>): ...
+
+<span class="cm"># --- СПИСОК / ПОИСК ---</span>
+sp.<span class="fn">append</span>(x)      x <span class="kw">in</span> sp      sp.<span class="fn">index</span>(x)     sp.<span class="fn">count</span>(x)     <span class="fn">len</span>(sp)
+
+<span class="cm"># --- СТРОКИ ---</span>
+<span class="str">"-"</span>.<span class="fn">join</span>(sp)     s.<span class="fn">lower</span>()     s.<span class="fn">count</span>(c)     <span class="fn">str</span>(n)     <span class="fn">ord</span>(c)
+
+<span class="cm"># --- СПИСОЧНОЕ ВЫРАЖЕНИЕ ---</span>
+[выражение <span class="kw">for</span> x <span class="kw">in</span> что_то <span class="kw">if</span> условие]
+
+<span class="cm"># --- ЦИКЛ ПО КРУГУ ---</span>
+words[i % <span class="fn">len</span>(words)]
+
+<span class="cm"># --- ЕСТЬ ЛИ ЦИФРА 0 В ЧИСЛЕ ---</span>
+<span class="str">"0"</span> <span class="kw">in</span> <span class="fn">str</span>(i)</code></pre>
+
+  <div class="note tip">
+    <b>Главные ловушки:</b>
+    <ul style="margin:6px 0">
+      <li><code>input()</code> даёт <b>строку</b> → для чисел нужен <code>int()</code>.</li>
+      <li><code>range(a, b)</code> <b>не включает</b> b → пишите <code>b + 1</code>.</li>
+      <li>Индексы списков <b>с нуля</b>.</li>
+      <li>Перед <code>.index()</code> проверяйте <code>if x in spisok</code>.</li>
+      <li>Не забывайте <b>отступ в 4 пробела</b> внутри <code>if</code>, <code>for</code>, <code>while</code>.</li>
+      <li><code>==</code> это сравнение, <code>=</code> это присваивание — не путать!</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== ПЕСОЧНИЦА ===================== -->
+<section id="playground">
+  <h2>▶️ 12. Песочница — запусти Python прямо здесь</h2>
+  <p class="lead">Скопируй любой пример выше сюда, нажми «Запустить» — код выполнится в браузере. Ввод для <code>input()</code> пиши в нижнее окно (каждое значение с новой строки).</p>
+  <div class="note" id="pg-status">⏳ Python загрузится при первом запуске (~10 секунд).</div>
+  <div style="margin:14px 0">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">✏️ Код</div>
+    <textarea id="pg-code" spellcheck="false" style="width:100%;min-height:170px;background:var(--code);color:#e6edf3;border:1px solid var(--border);border-radius:10px;font-family:Consolas,monospace;font-size:15px;line-height:1.5;padding:12px 14px;resize:vertical;tab-size:4"># Попробуй! Это списочное выражение из задачи про карусель:
+words = input().split(" : ")
+n = int(input())
+result = [words[i % len(words)] for i in range(n)]
+print("; ".join(result))</textarea>
+    <div style="font-size:13px;color:var(--muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.5px">⌨️ Ввод (stdin)</div>
+    <textarea id="pg-stdin" spellcheck="false" style="width:100%;min-height:60px;background:var(--code);color:#a5d6ff;border:1px solid var(--border);border-radius:10px;font-family:Consolas,monospace;font-size:15px;padding:12px 14px;resize:vertical">giraffe : swan : elephant : horse
+7</textarea>
+    <div style="margin-top:12px"><button id="pg-run" style="background:var(--accent);color:#06121a;border:none;border-radius:9px;padding:10px 22px;font-size:15px;font-weight:700;cursor:pointer">▶ Запустить</button></div>
+    <div style="font-size:13px;color:var(--muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.5px">Вывод</div>
+    <pre id="pg-out" style="background:#06120a;border:1px solid #14361f;border-radius:10px;padding:12px 14px;min-height:40px;color:var(--green);white-space:pre-wrap;margin:0">—</pre>
+  </div>
+</section>
+
+<footer>
+  🐍 Удачи на зачёте! Открой этот файл в браузере и тренируйся, закрыв подсказки.<br>
+  Рядом лежит <b>python_zadachi.html</b> — задачник, где можно писать и запускать своё решение.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let _pg = null;
+const pgStatus = document.getElementById('pg-status');
+function pgLoad(){
+  if(!_pg){
+    pgStatus.textContent = "⏳ Загружаю Python в браузер…";
+    _pg = loadPyodide().then(py => { pgStatus.textContent = "✓ Python готов!"; return py; });
+  }
+  return _pg;
+}
+const pgCode = document.getElementById('pg-code');
+pgCode.addEventListener('keydown', e => {
+  if(e.key === 'Tab'){ e.preventDefault();
+    const s=pgCode.selectionStart, en=pgCode.selectionEnd;
+    pgCode.value = pgCode.value.slice(0,s)+"    "+pgCode.value.slice(en);
+    pgCode.selectionStart = pgCode.selectionEnd = s+4;
+  }
+});
+document.getElementById('pg-run').addEventListener('click', async () => {
+  const out = document.getElementById('pg-out');
+  out.textContent = "⏳ Выполняю…";
+  const py = await pgLoad();
+  py.globals.set("__stdin_data", document.getElementById('pg-stdin').value);
+  py.globals.set("__user_code", pgCode.value);
+  await py.runPythonAsync(`
+import sys, io, builtins
+__lines = iter(__stdin_data.split("\\n"))
+def __input(prompt=""):
+    try: return next(__lines)
+    except StopIteration: raise EOFError("Ввод закончился — нужно больше строк в окне Ввод")
+builtins.input = __input
+__buf = io.StringIO(); __old = sys.stdout; sys.stdout = __buf; __err=None
+try:
+    exec(__user_code, {"__name__":"__main__"})
+except Exception:
+    import traceback; __err = traceback.format_exc()
+finally:
+    sys.stdout = __old
+__out_text = __buf.getvalue()
+`);
+  const err = py.globals.get("__err");
+  const text = py.globals.get("__out_text");
+  out.textContent = err ? err : (text === "" ? "(ничего не выведено)" : text);
+  out.style.color = err ? "#ff9a9a" : "var(--green)";
+});
+</script>
+
+</div>
+</body>
+</html>

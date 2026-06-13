@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python — песочница с разбором ошибок</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2029; --panel2:#222a35; --ink:#e6edf3;
+    --muted:#9aa7b4; --accent:#4cc9f0; --green:#4ade80; --yellow:#fbbf24;
+    --red:#f87171; --purple:#c084fc; --code:#0d1117; --border:#2d3641;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55; font-size:16px}
+  .wrap{max-width:920px; margin:0 auto; padding:22px 18px 90px}
+  header{text-align:center; padding:24px 0 14px}
+  header h1{font-size:30px; margin:0 0 6px; color:var(--accent)}
+  header p{color:var(--muted); margin:0}
+  .status{position:sticky; top:0; z-index:50; background:var(--panel2); border:1px solid var(--border);
+    border-radius:0 0 12px 12px; padding:8px 16px; text-align:center; font-size:14px; color:var(--muted); margin-bottom:18px}
+  .status.ready{color:var(--green)} .status.loading{color:var(--yellow)}
+  .lbl{font-size:13px; color:var(--muted); margin:14px 0 4px; text-transform:uppercase; letter-spacing:.5px; display:flex; justify-content:space-between; align-items:center}
+  textarea{width:100%; background:var(--code); color:#e6edf3; border:1px solid var(--border); border-radius:10px;
+    font-family:Consolas,"JetBrains Mono",monospace; font-size:15px; line-height:1.55; padding:12px 14px; resize:vertical; tab-size:4}
+  #code{min-height:240px}
+  #stdin{min-height:60px; color:#a5d6ff}
+  .controls{display:flex; gap:10px; align-items:center; margin:14px 0; flex-wrap:wrap}
+  button{background:var(--accent); color:#06121a; border:none; border-radius:9px; padding:10px 22px;
+    font-size:15px; font-weight:700; cursor:pointer; transition:transform .08s}
+  button:hover{transform:translateY(-1px)}
+  button:disabled{opacity:.5; cursor:wait}
+  button.ghost{background:var(--panel2); color:var(--ink); border:1px solid var(--border); font-weight:600; padding:8px 14px; font-size:13px}
+  .examples{display:flex; gap:8px; flex-wrap:wrap; margin-left:auto}
+  pre.output{background:#06120a; border:1px solid #14361f; border-radius:10px; padding:14px 16px; min-height:48px;
+    font-family:Consolas,monospace; font-size:14.5px; color:var(--green); white-space:pre-wrap; margin:0; overflow-x:auto}
+  pre.output.empty{color:var(--muted)}
+  /* блок разбора ошибки */
+  .errbox{background:#1c1012; border:1px solid #4a1d21; border-radius:12px; padding:0; margin:14px 0 0; overflow:hidden}
+  .errhead{background:#3a1418; padding:12px 18px; font-weight:700; color:#ff9a9a; font-size:16px; display:flex; gap:10px; align-items:center}
+  .errbody{padding:14px 18px}
+  .errbody h4{margin:0 0 4px; color:var(--yellow); font-size:14px; text-transform:uppercase; letter-spacing:.5px}
+  .errbody ul{margin:6px 0 0; padding-left:22px}
+  .errbody li{margin:5px 0}
+  .errline{background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:10px 0;
+    font-family:Consolas,monospace; font-size:14px; color:#ffd479}
+  .errline b{color:var(--red)}
+  details.raw{margin-top:12px}
+  details.raw summary{cursor:pointer; color:var(--muted); font-size:13px}
+  details.raw pre{background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:10px 12px;
+    font-family:Consolas,monospace; font-size:12.5px; color:#ff9a9a; white-space:pre-wrap; margin:8px 0 0}
+  code{background:var(--panel2); padding:1px 6px; border-radius:5px; font-family:Consolas,monospace; font-size:.9em; color:var(--green)}
+  .hintbar{background:rgba(76,201,240,.08); border-left:4px solid var(--accent); border-radius:8px; padding:10px 16px; margin:14px 0; font-size:14px; color:var(--muted)}
+  footer{text-align:center; color:var(--muted); margin-top:26px; font-size:14px}
+  kbd{background:var(--panel2); border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-family:monospace; font-size:.85em}
+  /* ---- ТЕЛЕФОН ---- */
+  @media (max-width:640px){
+    body{font-size:16px}
+    .wrap{padding:14px 12px 70px}
+    header{padding:18px 0 12px}
+    header h1{font-size:24px}
+    header p{font-size:14px}
+    textarea{font-size:16px}
+    #code{min-height:200px}
+    .lbl{flex-direction:column; align-items:flex-start; gap:8px}
+    .examples{margin-left:0; width:100%}
+    .examples button{flex:1; min-width:0}
+    .controls button{flex:1}
+    pre.output{font-size:13.5px}
+    .errhead{font-size:15px; padding:11px 15px}
+    .errbody{padding:13px 15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🧪 Python-песочница</h1>
+  <p>Пиши любой код, запускай — при ошибке покажу, что не так и куда смотреть</p>
+</header>
+
+<div class="status" id="status">⏳ Python загрузится при первом запуске (~10 сек)…</div>
+
+<div class="hintbar">
+  Код выполняется прямо в браузере. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> — быстрый запуск. <code>input()</code> читает строки из нижнего поля.
+</div>
+
+<div class="lbl">✏️ Код
+  <span class="examples">
+    <button class="ghost" data-ex="hello">привет</button>
+    <button class="ghost" data-ex="loop">цикл</button>
+    <button class="ghost" data-ex="err1">ошибка: имя</button>
+    <button class="ghost" data-ex="err2">ошибка: типы</button>
+    <button class="ghost" data-ex="err3">ошибка: отступ</button>
+  </span>
+</div>
+<textarea id="code" spellcheck="false"># Пиши Python здесь и жми «Запустить»
+name = input()
+print("Привет,", name + "!")
+for i in range(1, 4):
+    print(i, "x 2 =", i * 2)</textarea>
+
+<div class="lbl">⌨️ Ввод (stdin) — что «печатают» в input(), по строке на каждый input()</div>
+<textarea id="stdin" spellcheck="false">Аня</textarea>
+
+<div class="controls">
+  <button id="run">▶ Запустить</button>
+  <button class="ghost" id="clear">Очистить вывод</button>
+</div>
+
+<div class="lbl">Вывод</div>
+<pre class="output empty" id="out">—</pre>
+<div id="errslot"></div>
+
+<footer>🧪 Любые ошибки превращаю в человеческий язык. Часть учебного набора рядом с python_obuchalka.html</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+// ---------- примеры ----------
+const EXAMPLES = {
+  hello: 'print("Привет, мир!")',
+  loop: 'total = 0\nfor i in range(1, 6):\n    total = total + i\n    print("шаг", i, "сумма", total)\nprint("Итого:", total)',
+  err1: '# опечатка в имени переменной\nprice = 100\nprint(prise)',
+  err2: '# складываем число и строку\nage = 5\nprint("Мне " + age + " лет")',
+  err3: '# забыли отступ после for\nfor i in range(3):\nprint(i)'
+};
+document.querySelectorAll('[data-ex]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.getElementById('code').value = EXAMPLES[b.dataset.ex];
+    document.getElementById('errslot').innerHTML = '';
+  });
+});
+
+// ---------- Pyodide ----------
+let pyP = null;
+const statusEl = document.getElementById('status');
+function loadPy(){
+  if(!pyP){
+    statusEl.textContent = "⏳ Загружаю Python в браузер…";
+    statusEl.className = "status loading";
+    pyP = loadPyodide().then(py => {
+      statusEl.textContent = "✓ Python готов!";
+      statusEl.className = "status ready";
+      return py;
+    });
+  }
+  return pyP;
+}
+
+// ---------- словарь «человеческих» ошибок ----------
+function explain(type, msg){
+  const m = (msg||"").toLowerCase();
+  let title = type, items = [];
+
+  // частные случаи по тексту сообщения (важнее общего типа)
+  if(type === "SyntaxError" && (m.includes("was never closed") || m.includes("unexpected eof"))){
+    title = "Незакрытая скобка или кавычка";
+    items = ["Где-то открыл <code>(</code>, <code>[</code>, <code>{</code> или кавычку и не закрыл.",
+             "Проверь, что каждой открывающей скобке/кавычке есть пара."];
+  } else if(type === "SyntaxError" && m.includes("invalid syntax")){
+    title = "Синтаксическая ошибка";
+    items = ["Чаще всего — забыл <b>двоеточие</b> <code>:</code> в конце строки с <code>if</code>, <code>for</code>, <code>while</code>, <code>def</code>.",
+             "Или опечатка, лишний/пропущенный символ, использование <code>=</code> вместо <code>==</code> в условии."];
+  } else if(type === "SyntaxError" && m.includes("assign to")){
+    title = "Слева от = должно быть имя переменной";
+    items = ["<code>=</code> присваивает значение переменной: <code>x = 5</code>, а не <code>5 = x</code>.",
+             "Для сравнения «равно» используй <code>==</code>."];
+  } else if(type === "IndentationError" || (type==="SyntaxError" && m.includes("indent"))){
+    title = "Проблема с отступами";
+    items = ["После строки с <code>:</code> (if / for / while / def) следующая строка должна быть <b>с отступом в 4 пробела</b>.",
+             "Не смешивай пробелы и табы. Все отступы делай пробелами.",
+             "Все строки внутри одного блока — с одинаковым отступом."];
+  } else if(type === "NameError"){
+    const name = (msg.match(/name '(.+?)'/)||[])[1];
+    title = "Используется несуществующее имя" + (name ? `: ${name}` : "");
+    items = [
+      name ? `Python не знает, что такое <code>${name}</code>.` : "Python встретил имя, которое нигде не задано.",
+      "Возможные причины: <b>опечатка</b> в названии переменной; переменную ещё не создали выше; забыл <b>кавычки</b> у текста (тогда строку приняли за имя).",
+      "Проверь, что переменная объявлена <i>до</i> этой строки и написана точно так же (регистр важен: <code>Price</code> ≠ <code>price</code>)."
+    ];
+  } else if(type === "TypeError" && (m.includes("concatenate") || m.includes("unsupported operand") || m.includes("not 'str'") || m.includes("int and str"))){
+    title = "Смешаны несовместимые типы (число и строка)";
+    items = ["Нельзя складывать строку и число напрямую: <code>\"Мне \" + 5</code> — ошибка.",
+             "Преврати число в строку: <code>\"Мне \" + str(5)</code>.",
+             "Или используй запятые в print: <code>print(\"Мне\", 5, \"лет\")</code>.",
+             "Если, наоборот, нужно посчитать — преврати строку в число через <code>int(...)</code>."];
+  } else if(type === "TypeError"){
+    title = "Операция применена не к тем типам данных";
+    items = ["Проверь, что действие подходит для этих значений (например, нельзя умножать список на список).",
+             "Часто помогает <code>str(...)</code> или <code>int(...)</code> для приведения типа.",
+             msg ? `Точный текст: <code>${escapeHtml(msg)}</code>` : ""];
+  } else if(type === "ValueError" && m.includes("invalid literal for int")){
+    title = "int() не смог превратить строку в число";
+    items = ["<code>int(\"abc\")</code> или <code>int(\"\")</code> — ошибка: внутри не целое число.",
+             "Если читаешь число через <code>int(input())</code> — убедись, что в поле «Ввод» на этой строке действительно число.",
+             "Лишние пробелы и буквы недопустимы."];
+  } else if(type === "ValueError"){
+    title = "Неподходящее значение";
+    items = ["Функция получила значение правильного типа, но «не того вида».",
+             msg ? `Точный текст: <code>${escapeHtml(msg)}</code>` : ""];
+  } else if(type === "IndexError"){
+    title = "Обращение к несуществующему элементу списка";
+    items = ["Просишь элемент по индексу, которого нет (список короче).",
+             "Помни: <b>нумерация с 0</b>. В списке из 3 элементов индексы 0, 1, 2 — а <code>[3]</code> уже ошибка.",
+             "Последний элемент удобно брать как <code>spisok[-1]</code>, длину — <code>len(spisok)</code>."];
+  } else if(type === "KeyError"){
+    title = "Нет такого ключа в словаре";
+    items = ["Обращаешься к ключу, которого нет в словаре.",
+             "Проверь написание ключа или сначала проверь <code>if ключ in словарь</code>."];
+  } else if(type === "ZeroDivisionError"){
+    title = "Деление на ноль";
+    items = ["Нельзя делить на 0 (<code>/</code>, <code>//</code> или <code>%</code>).",
+             "Добавь проверку: <code>if делитель != 0:</code> перед делением."];
+  } else if(type === "EOFError"){
+    title = "input() запросил данные, а их больше нет";
+    items = ["Программа вызвала <code>input()</code> больше раз, чем строк в поле «Ввод».",
+             "Добавь недостающие строки в нижнее поле «Ввод (stdin)» — каждая строка = один <code>input()</code>."];
+  } else if(type === "AttributeError"){
+    const meth = (msg.match(/has no attribute '(.+?)'/)||[])[1];
+    title = "У объекта нет такого метода/свойства" + (meth ? `: ${meth}` : "");
+    items = [meth ? `Скорее всего <b>опечатка</b> в <code>.${meth}()</code>.` : "Проверь название метода после точки.",
+             "Примеры правильных: <code>.append()</code>, <code>.lower()</code>, <code>.split()</code>, <code>.count()</code>, <code>.index()</code>."];
+  } else if(type === "ModuleNotFoundError" || type === "ImportError"){
+    title = "Модуль не найден";
+    items = ["В браузерном Python доступны не все библиотеки.",
+             "Для учебных задач модули обычно не нужны — попробуй обойтись без import."];
+  } else if(type === "RecursionError"){
+    title = "Слишком глубокая рекурсия (функция зовёт сама себя без конца)";
+    items = ["Проверь условие выхода из рекурсии — должна быть ветка, где функция перестаёт вызывать себя."];
+  } else {
+    title = type || "Ошибка";
+    items = [msg ? `Текст ошибки: <code>${escapeHtml(msg)}</code>` : "Смотри подробный traceback ниже."];
+  }
+  return {title, items: items.filter(Boolean)};
+}
+
+function escapeHtml(s){ return (s||"").replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+// ---------- запуск ----------
+const outEl = document.getElementById('out');
+const errSlot = document.getElementById('errslot');
+const codeEl = document.getElementById('code');
+const stdinEl = document.getElementById('stdin');
+const runBtn = document.getElementById('run');
+
+codeEl.addEventListener('keydown', e => {
+  if(e.key === 'Tab'){ e.preventDefault();
+    const s=codeEl.selectionStart, en=codeEl.selectionEnd;
+    codeEl.value = codeEl.value.slice(0,s)+"    "+codeEl.value.slice(en);
+    codeEl.selectionStart = codeEl.selectionEnd = s+4;
+  }
+  if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); run(); }
+});
+document.getElementById('clear').addEventListener('click', () => {
+  outEl.textContent = "—"; outEl.className = "output empty"; errSlot.innerHTML = "";
+});
+
+async function run(){
+  runBtn.disabled = true;
+  errSlot.innerHTML = "";
+  outEl.className = "output"; outEl.textContent = "⏳ Выполняю…";
+  try{
+    const py = await loadPy();
+    py.globals.set("__stdin_data", stdinEl.value);
+    py.globals.set("__user_code", codeEl.value);
+    await py.runPythonAsync(`
+import sys, io, builtins, traceback
+__lines = iter(__stdin_data.split("\\n"))
+def __input(prompt=""):
+    try:
+        return next(__lines)
+    except StopIteration:
+        raise EOFError("input() запросил больше строк, чем есть в поле Ввод")
+builtins.input = __input
+__buf = io.StringIO(); __old = sys.stdout; sys.stdout = __buf
+__etype = None; __emsg = None; __eline = None; __etb = None
+try:
+    __compiled = compile(__user_code, "<твой код>", "exec")
+    exec(__compiled, {"__name__":"__main__", "input":__input})
+except SyntaxError as e:
+    __etype = type(e).__name__; __emsg = str(e.msg); __eline = e.lineno
+    __etb = traceback.format_exc()
+except Exception as e:
+    __etype = type(e).__name__; __emsg = str(e)
+    __tb = e.__traceback__
+    while __tb is not None:
+        if __tb.tb_frame.f_code.co_filename == "<твой код>":
+            __eline = __tb.tb_lineno
+        __tb = __tb.tb_next
+    __etb = traceback.format_exc()
+finally:
+    sys.stdout = __old
+__out_text = __buf.getvalue()
+`);
+    const text = py.globals.get("__out_text");
+    const etype = py.globals.get("__etype");
+
+    if(text && text.length){ outEl.className = "output"; outEl.textContent = text; }
+    else { outEl.className = "output empty"; outEl.textContent = "(программа ничего не вывела)"; }
+
+    if(etype){
+      const emsg = py.globals.get("__emsg");
+      const eline = py.globals.get("__eline");
+      const etb = py.globals.get("__etb");
+      showError(etype, emsg, eline, etb);
+    }
+  }catch(e){
+    outEl.className = "output empty"; outEl.textContent = "—";
+    errSlot.innerHTML = `<div class="errbox"><div class="errhead">⚠️ Не удалось запустить</div><div class="errbody">${escapeHtml(String(e))}</div></div>`;
+  }finally{
+    runBtn.disabled = false;
+  }
+}
+
+function showError(type, msg, line, tb){
+  const {title, items} = explain(type, msg);
+  const codeLines = codeEl.value.split("\n");
+  let lineHtml = "";
+  if(line && codeLines[line-1] !== undefined){
+    lineHtml = `<div class="errline">Строка <b>${line}</b>:&nbsp; ${escapeHtml(codeLines[line-1]) || "(пустая строка)"}</div>`;
+  }
+  errSlot.innerHTML = `
+    <div class="errbox">
+      <div class="errhead">⚠️ ${escapeHtml(title)}</div>
+      <div class="errbody">
+        ${lineHtml}
+        <h4>На что обратить внимание</h4>
+        <ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>
+        <details class="raw"><summary>Показать технический traceback (как в настоящем Python)</summary><pre>${escapeHtml(tb||"")}</pre></details>
+      </div>
+    </div>`;
+}
+
+runBtn.addEventListener('click', run);
+</script>
+</body>
+</html>

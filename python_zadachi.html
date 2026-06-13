@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python — задачник с запуском в браузере</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2029; --panel2:#222a35; --ink:#e6edf3;
+    --muted:#9aa7b4; --accent:#4cc9f0; --green:#4ade80; --yellow:#fbbf24;
+    --red:#f87171; --purple:#c084fc; --code:#0d1117; --border:#2d3641;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6; font-size:17px;}
+  .wrap{max-width:880px; margin:0 auto; padding:24px 18px 120px}
+  header{text-align:center; padding:30px 0 18px; border-bottom:1px solid var(--border); margin-bottom:20px}
+  header h1{font-size:32px; margin:0 0 8px; color:var(--accent)}
+  header p{color:var(--muted); margin:0; font-size:17px}
+  .status{position:sticky; top:0; z-index:50; background:var(--panel2); border:1px solid var(--border);
+    border-radius:0 0 12px 12px; padding:8px 16px; text-align:center; font-size:14px; color:var(--muted); margin-bottom:24px}
+  .status.ready{color:var(--green)} .status.loading{color:var(--yellow)}
+  .task{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:6px 22px 22px; margin:22px 0}
+  .task h2{font-size:21px; color:var(--yellow); margin:18px 0 6px}
+  .badge{display:inline-block; background:var(--purple); color:#1a1320; font-size:11px; font-weight:700;
+    padding:3px 9px; border-radius:20px; vertical-align:middle; margin-left:8px}
+  .desc{margin:8px 0 14px}
+  code{background:var(--panel2); padding:2px 7px; border-radius:6px; font-family:Consolas,monospace; font-size:.9em; color:var(--green)}
+  .io{display:flex; gap:12px; flex-wrap:wrap; margin:12px 0}
+  .io > div{flex:1; min-width:180px; background:var(--code); border:1px solid var(--border); border-radius:10px; overflow:hidden}
+  .io h4{margin:0; padding:6px 12px; font-size:12px; background:var(--panel2); color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+  .io pre{margin:0; padding:10px 12px; font-family:Consolas,monospace; font-size:14px; color:#a5d6ff; white-space:pre-wrap}
+  .editor-label{font-size:13px; color:var(--muted); margin:14px 0 4px; text-transform:uppercase; letter-spacing:.5px}
+  textarea{width:100%; background:var(--code); color:#e6edf3; border:1px solid var(--border); border-radius:10px;
+    font-family:Consolas,"JetBrains Mono",monospace; font-size:15px; line-height:1.5; padding:12px 14px; resize:vertical; tab-size:4}
+  textarea.code{min-height:150px} textarea.stdin{min-height:60px; color:#a5d6ff}
+  .controls{display:flex; gap:10px; align-items:center; margin:12px 0 0; flex-wrap:wrap}
+  button{background:var(--accent); color:#06121a; border:none; border-radius:9px; padding:10px 20px;
+    font-size:15px; font-weight:700; cursor:pointer; transition:transform .08s}
+  button:hover{transform:translateY(-1px)} button:active{transform:translateY(0)}
+  button.ghost{background:var(--panel2); color:var(--ink); border:1px solid var(--border)}
+  button:disabled{opacity:.5; cursor:wait}
+  .out-label{font-size:13px; color:var(--muted); margin:14px 0 4px; text-transform:uppercase; letter-spacing:.5px}
+  pre.output{background:#06120a; border:1px solid #14361f; border-radius:10px; padding:12px 14px; min-height:40px;
+    font-family:Consolas,monospace; font-size:14px; color:var(--green); white-space:pre-wrap; margin:0; overflow-x:auto}
+  pre.output.err{background:#1a0c0c; border-color:#3a1414; color:#ff9a9a}
+  .verdict{margin-top:8px; font-weight:700; font-size:15px}
+  .verdict.ok{color:var(--green)} .verdict.no{color:var(--red)}
+  .hint{margin-top:12px; background:var(--panel2); border-radius:8px; padding:2px 14px}
+  .hint summary{cursor:pointer; color:var(--yellow); padding:10px 0; font-weight:600}
+  footer{text-align:center; color:var(--muted); padding-top:30px; border-top:1px solid var(--border); margin-top:30px; font-size:15px}
+  .intro{background:rgba(76,201,240,.08); border-left:4px solid var(--accent); border-radius:8px; padding:12px 18px; margin:18px 0}
+  /* ---- ТЕЛЕФОН ---- */
+  @media (max-width:640px){
+    body{font-size:16px}
+    .wrap{padding:14px 12px 80px}
+    header{padding:22px 0 14px}
+    header h1{font-size:26px}
+    .task{padding:6px 15px 18px}
+    .task h2{font-size:19px}
+    .badge{display:inline-block; margin:4px 0 0 0}
+    .io{gap:10px}
+    .io > div{min-width:100%}
+    .io pre{font-size:13px}
+    textarea{font-size:16px}
+    textarea.code{min-height:170px}
+    .controls{gap:8px}
+    .controls button{flex:1; min-width:130px; padding:12px 10px}
+    pre.output{font-size:13.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🏋️ Задачник по Python</h1>
+  <p>Пиши код прямо в браузере и запускай кнопкой ▶ Запустить</p>
+</header>
+
+<div class="status" id="status">⏳ Python загрузится при первом запуске кода…</div>
+
+<div class="intro">
+  <b>Как пользоваться:</b> в каждой задаче есть окно <b>«Твой код»</b> и окно <b>«Ввод»</b> (то, что как будто печатают в <code>input()</code>).
+  Нажми <b>▶ Запустить</b> — программа выполнится, и появится вывод. Кнопка <b>✓ Проверить</b> сравнит твой вывод с правильным.
+  Решений здесь нет — это тренировка. Подсказку можно открыть, если совсем застрял.
+</div>
+
+<!-- Задачи генерируются JS из массива ниже -->
+<div id="tasks"></div>
+
+<footer>🐍 Реши все 12 — и зачёт будет твой. Первый запуск кода грузит Python ~10 секунд, дальше мгновенно.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+// ---------- Данные задач ----------
+const TASKS = [
+  {
+    title: "1. Сумма до нуля", tag: "while",
+    desc: "Вводятся целые числа по одному в строке. Как только встретился 0 — закончить ввод и вывести сумму всех чисел до него (сам 0 не считается).",
+    stdin: "5\n8\n2\n0",
+    expected: "15",
+    hint: "Заведи переменную total = 0. Цикл while True: читай число, если оно 0 — break, иначе прибавляй к total. В конце print(total)."
+  },
+  {
+    title: "2. Чётные в диапазоне", tag: "for · range · списочное",
+    desc: "Вводятся два числа a и b (по одной строке). Выведи СПИСОК всех чётных чисел от a до b включительно. Используй списочное выражение.",
+    stdin: "3\n12",
+    expected: "[4, 6, 8, 10, 12]",
+    hint: "Чётное — это i % 2 == 0. Список: [i for i in range(a, b+1) if i % 2 == 0]. Не забудь b+1."
+  },
+  {
+    title: "3. Гласные буквы", tag: "for · if · count",
+    desc: "Вводится строка. Посчитай, сколько в ней гласных букв (a, e, i, o, u, y — латиница, регистр не важен). Выведи число.",
+    stdin: "Hello World",
+    expected: "3",
+    hint: "Приведи строку к нижнему регистру .lower(). Заведи счётчик, в цикле for c in s: if c in 'aeiouy': count += 1."
+  },
+  {
+    title: "4. Наибольшее слово", tag: "for · len",
+    desc: "Вводится строка слов через пробел. Выведи самое длинное слово. Если их несколько одинаковой длины — выведи первое.",
+    stdin: "кот слон ёж бегемот лев",
+    expected: "бегемот",
+    hint: "split() даёт список слов. Заведи best = ''. В цикле: if len(word) > len(best): best = word. Печатай best."
+  },
+  {
+    title: "5. Числа кратные 3 или 5", tag: "списочное · or",
+    desc: "Вводится число n. Выведи СПИСОК всех чисел от 1 до n включительно, которые делятся на 3 ИЛИ на 5. Списочное выражение обязательно.",
+    stdin: "16",
+    expected: "[3, 5, 6, 9, 10, 12, 15]",
+    hint: "Делится на 3 — это i % 3 == 0. Условие: (i % 3 == 0 or i % 5 == 0). range(1, n+1)."
+  },
+  {
+    title: "6. FizzBuzz", tag: "for · if · elif · else",
+    desc: "Вводится число n. Для каждого числа от 1 до n: если делится на 3 и на 5 — выведи 'FizzBuzz', если только на 3 — 'Fizz', если только на 5 — 'Buzz', иначе само число. По одному в строке.",
+    stdin: "15",
+    expected: "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz",
+    hint: "Проверяй СНАЧАЛА деление и на 3 и на 5 (i%3==0 and i%5==0), потом на 3, потом на 5, потом else. Порядок важен!"
+  },
+  {
+    title: "7. Слова наоборот", tag: "split · reverse · join",
+    desc: "Вводится строка слов через пробел. Выведи слова в обратном порядке, через пробел.",
+    stdin: "one two three four",
+    expected: "four three two one",
+    hint: "words = input().split(). Развернуть: words[::-1] или words.reverse(). Собрать: ' '.join(words)."
+  },
+  {
+    title: "8. Палиндром", tag: "if · сравнение",
+    desc: "Вводится слово. Если оно читается одинаково слева направо и справа налево (палиндром) — выведи 'YES', иначе 'NO'. Регистр не важен.",
+    stdin: "Argentina",
+    expected: "NO",
+    hint: "Приведи к lower(). Сравни s == s[::-1]. s[::-1] — это строка задом наперёд."
+  },
+  {
+    title: "9. Уникальные слова", tag: "for · in · порядок",
+    desc: "Вводится строка слов через пробел. Выведи СПИСОК слов без повторов, сохраняя порядок первого появления.",
+    stdin: "кот пёс кот мышь пёс кот",
+    expected: "['кот', 'пёс', 'мышь']",
+    hint: "Заведи пустой список result. В цикле: if word not in result: result.append(word). Печатай result."
+  },
+  {
+    title: "10. Таблица умножения", tag: "вложенный for",
+    desc: "Вводится число n. Выведи строку '1 2 3 ... n', затем для каждого i от 1 до n строку из произведений i*1, i*2, ..., i*n через пробел. (Только вторую часть — строки произведений.)",
+    stdin: "3",
+    expected: "1 2 3\n2 4 6\n3 6 9",
+    hint: "Внешний for i in range(1,n+1). Внутри собери список [i*j for j in range(1,n+1)], преврати числа в строки и склей ' '.join(map(str, ...))."
+  },
+  {
+    title: "11. Среднее без округления", tag: "sum · len",
+    desc: "Вводятся числа через пробел в одной строке. Выведи их среднее арифметическое (сумма / количество). Если делится нацело — может вывестись с .0, это нормально.",
+    stdin: "10 20 30 40",
+    expected: "25.0",
+    hint: "nums = [int(x) for x in input().split()]. Среднее = sum(nums) / len(nums)."
+  },
+  {
+    title: "12. Свободные кассы", tag: "while · for · not in",
+    desc: "Вводятся номера занятых касс по одному, до пустой строки. Выведи свободные кассы — числа от 1 до наибольшего введённого, которых нет в списке. По одному в строке, по возрастанию.",
+    stdin: "3\n5\n11\n7\n12\n",
+    expected: "1\n2\n4\n6\n8\n9\n10",
+    hint: "Читай в список до пустой строки (while line != ''). top = max(busy). for i in range(1, top+1): if i not in busy: print(i)."
+  }
+];
+
+// ---------- Pyodide ----------
+let pyodidePromise = null;
+const statusEl = document.getElementById('status');
+function loadPy(){
+  if(!pyodidePromise){
+    statusEl.textContent = "⏳ Загружаю Python в браузер…";
+    statusEl.className = "status loading";
+    pyodidePromise = loadPyodide().then(py => {
+      statusEl.textContent = "✓ Python готов — запускай код!";
+      statusEl.className = "status ready";
+      return py;
+    });
+  }
+  return pyodidePromise;
+}
+
+async function runCode(code, stdin){
+  const py = await loadPy();
+  py.globals.set("__stdin_data", stdin);
+  py.globals.set("__user_code", code);
+  const wrapper = `
+import sys, io, builtins
+__lines = iter(__stdin_data.split("\\n"))
+def __input(prompt=""):
+    try:
+        return next(__lines)
+    except StopIteration:
+        raise EOFError("Ввод закончился — programa просит больше данных, чем есть в окне «Ввод»")
+builtins.input = __input
+__buf = io.StringIO()
+__old = sys.stdout
+sys.stdout = __buf
+__err = None
+try:
+    exec(__user_code, {"__name__":"__main__"})
+except Exception:
+    import traceback
+    __err = traceback.format_exc()
+finally:
+    sys.stdout = __old
+__out_text = __buf.getvalue()
+`;
+  await py.runPythonAsync(wrapper);
+  return {
+    out: py.globals.get("__out_text"),
+    err: py.globals.get("__err")
+  };
+}
+
+function norm(s){ return (s||"").replace(/\r/g,"").replace(/[ \t]+$/gm,"").replace(/\n+$/,"").trim(); }
+
+// ---------- Рендер ----------
+const container = document.getElementById('tasks');
+TASKS.forEach((t, idx) => {
+  const el = document.createElement('div');
+  el.className = 'task';
+  el.innerHTML = `
+    <h2>${t.title}<span class="badge">${t.tag}</span></h2>
+    <div class="desc">${t.desc}</div>
+    <div class="io">
+      <div><h4>Пример ввода</h4><pre>${t.stdin.replace(/</g,'&lt;')}</pre></div>
+      <div><h4>Ожидаемый вывод</h4><pre>${t.expected.replace(/</g,'&lt;')}</pre></div>
+    </div>
+    <div class="editor-label">✏️ Твой код</div>
+    <textarea class="code" id="code-${idx}" spellcheck="false" placeholder="# пиши решение здесь"></textarea>
+    <div class="editor-label">⌨️ Ввод (stdin) — что «печатают» в input()</div>
+    <textarea class="stdin" id="stdin-${idx}" spellcheck="false">${t.stdin}</textarea>
+    <div class="controls">
+      <button id="run-${idx}">▶ Запустить</button>
+      <button class="ghost" id="check-${idx}">✓ Проверить</button>
+    </div>
+    <div class="out-label">Вывод программы</div>
+    <pre class="output" id="out-${idx}">—</pre>
+    <div class="verdict" id="verdict-${idx}"></div>
+    <details class="hint"><summary>💡 Подсказка</summary><p>${t.hint}</p></details>
+  `;
+  container.appendChild(el);
+
+  const codeEl = el.querySelector(`#code-${idx}`);
+  const stdinEl = el.querySelector(`#stdin-${idx}`);
+  const outEl = el.querySelector(`#out-${idx}`);
+  const verdictEl = el.querySelector(`#verdict-${idx}`);
+  const runBtn = el.querySelector(`#run-${idx}`);
+  const checkBtn = el.querySelector(`#check-${idx}`);
+
+  // Tab вставляет 4 пробела
+  codeEl.addEventListener('keydown', e => {
+    if(e.key === 'Tab'){
+      e.preventDefault();
+      const s = codeEl.selectionStart, en = codeEl.selectionEnd;
+      codeEl.value = codeEl.value.slice(0,s) + "    " + codeEl.value.slice(en);
+      codeEl.selectionStart = codeEl.selectionEnd = s + 4;
+    }
+  });
+
+  async function execute(){
+    runBtn.disabled = true; checkBtn.disabled = true;
+    verdictEl.textContent = "";
+    outEl.className = "output"; outEl.textContent = "⏳ Выполняю…";
+    try{
+      const {out, err} = await runCode(codeEl.value, stdinEl.value);
+      if(err){ outEl.className = "output err"; outEl.textContent = err; }
+      else{ outEl.textContent = out === "" ? "(программа ничего не вывела)" : out; }
+      return {out, err};
+    }catch(e){
+      outEl.className = "output err"; outEl.textContent = "Ошибка запуска: " + e;
+      return {out:"", err:String(e)};
+    }finally{
+      runBtn.disabled = false; checkBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener('click', execute);
+  checkBtn.addEventListener('click', async () => {
+    const {out, err} = await execute();
+    if(err){ verdictEl.className="verdict no"; verdictEl.textContent="✗ Сначала исправь ошибку в коде"; return; }
+    if(norm(out) === norm(t.expected)){
+      verdictEl.className = "verdict ok";
+      verdictEl.textContent = "✓ Верно! Молодец 🎉";
+    }else{
+      verdictEl.className = "verdict no";
+      verdictEl.textContent = "✗ Пока не совпадает с ожидаемым выводом. Сравни внимательно.";
+    }
+  });
+});
+</script>
+</body>
+</html>

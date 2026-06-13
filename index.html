@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python к зачёту — учебник, задачник, песочница</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2029; --panel2:#222a35; --ink:#e6edf3;
+    --muted:#9aa7b4; --accent:#4cc9f0; --green:#4ade80; --yellow:#fbbf24;
+    --red:#f87171; --purple:#c084fc; --code:#0d1117; --border:#2d3641;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55; font-size:16px}
+
+  /* ---------- ШАПКА / НАВИГАЦИЯ ---------- */
+  .topbar{position:sticky; top:0; z-index:40; background:rgba(15,20,25,.96); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border)}
+  .topbar-inner{max-width:960px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .brand{font-weight:800; color:var(--accent); font-size:18px; white-space:nowrap}
+  .tabs{display:flex; gap:6px; flex:1; flex-wrap:wrap}
+  .tab{background:var(--panel2); color:var(--ink); border:1px solid var(--border); border-radius:9px;
+    padding:8px 14px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap}
+  .tab.active{background:var(--accent); color:#06121a; border-color:var(--accent)}
+  .tab .cnt{font-size:11px; opacity:.8; margin-left:4px}
+  .ref-btn{background:var(--yellow); color:#1a1320; border:none; border-radius:9px; padding:8px 14px;
+    font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap}
+  .pystatus{font-size:12px; color:var(--muted); width:100%; text-align:center; padding-top:2px}
+  .pystatus.loading{color:var(--yellow)} .pystatus.ready{color:var(--green)}
+
+  .wrap{max-width:960px; margin:0 auto; padding:22px 16px 100px}
+  .view{display:none} .view.active{display:block}
+
+  /* ---------- ТИПОГРАФИКА ---------- */
+  h1{font-size:26px; color:var(--accent); margin:0 0 8px}
+  h2{font-size:23px; color:var(--accent); border-left:5px solid var(--accent); padding-left:13px; margin:26px 0 14px}
+  h3{font-size:19px; color:var(--purple); margin:22px 0 8px}
+  p{margin:10px 0} .lead{color:var(--muted); font-size:17px}
+  code{background:var(--panel2); padding:2px 7px; border-radius:6px; font-family:Consolas,monospace; font-size:.9em; color:var(--green)}
+  pre{background:var(--code); border:1px solid var(--border); border-radius:12px; padding:16px 18px; overflow-x:auto;
+    font-family:Consolas,"JetBrains Mono",monospace; font-size:14px; line-height:1.55; margin:12px 0}
+  pre code{background:none; padding:0; color:#e6edf3}
+  .cm{color:#8b949e; font-style:italic} .kw{color:#ff7b72} .str{color:#a5d6ff} .num{color:#79c0ff} .fn{color:#d2a8ff} .bi{color:#ffa657}
+  table{border-collapse:collapse; width:100%; margin:12px 0}
+  th,td{border:1px solid var(--border); padding:7px 11px; text-align:left}
+  th{background:var(--panel2); color:var(--accent)}
+  .note{background:rgba(76,201,240,.08); border-left:4px solid var(--accent); border-radius:8px; padding:11px 16px; margin:14px 0}
+  .warn{background:rgba(248,113,113,.08); border-left-color:var(--red)}
+  .tip{background:rgba(74,222,128,.08); border-left-color:var(--green)}
+  .io{display:flex; gap:12px; flex-wrap:wrap; margin:12px 0}
+  .io > div{flex:1; min-width:200px; background:var(--code); border:1px solid var(--border); border-radius:10px; overflow:hidden}
+  .io h4{margin:0; padding:6px 12px; font-size:12px; background:var(--panel2); color:var(--muted); text-transform:uppercase}
+  .io pre{margin:0; border:none; border-radius:0; font-size:13.5px; color:#a5d6ff; white-space:pre-wrap}
+  details{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:2px 16px; margin:14px 0}
+  summary{cursor:pointer; font-weight:600; color:var(--yellow); padding:11px 0; list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▶ "; color:var(--accent); font-size:.8em}
+  details[open] summary::before{content:"▼ "}
+
+  /* ---------- ЗАДАЧИ / РЕДАКТОР ---------- */
+  .task{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:6px 20px 20px; margin:20px 0}
+  .task.solved{border-color:#2f6b43}
+  .task h3{color:var(--yellow); display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .check-ic{color:var(--green); font-size:18px}
+  .badge{display:inline-block; background:var(--purple); color:#1a1320; font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px}
+  .lbl{font-size:12px; color:var(--muted); margin:14px 0 4px; text-transform:uppercase; letter-spacing:.5px; display:flex; justify-content:space-between; align-items:center; gap:8px}
+  textarea{width:100%; background:var(--code); color:#e6edf3; border:1px solid var(--border); border-radius:10px;
+    font-family:Consolas,"JetBrains Mono",monospace; font-size:15px; line-height:1.5; padding:12px 14px; resize:vertical; tab-size:4}
+  textarea.code{min-height:150px} textarea.stdin{min-height:54px; color:#a5d6ff}
+  .controls{display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap}
+  button.run{background:var(--accent); color:#06121a; border:none; border-radius:9px; padding:10px 20px; font-size:15px; font-weight:700; cursor:pointer}
+  button.check{background:var(--panel2); color:var(--ink); border:1px solid var(--border); border-radius:9px; padding:10px 18px; font-size:15px; font-weight:600; cursor:pointer}
+  button:disabled{opacity:.5; cursor:wait}
+  .ghost{background:var(--panel2); color:var(--ink); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer}
+  pre.output{background:#06120a; border:1px solid #14361f; border-radius:10px; padding:12px 14px; min-height:42px; font-size:14px; color:var(--green); white-space:pre-wrap; margin:0}
+  pre.output.empty{color:var(--muted)}
+  .verdict{margin-top:8px; font-weight:700} .verdict.ok{color:var(--green)} .verdict.no{color:var(--red)}
+  .hint{margin-top:12px; background:var(--panel2)}
+
+  /* блок разбора ошибки */
+  .errbox{background:#1c1012; border:1px solid #4a1d21; border-radius:12px; margin-top:12px; overflow:hidden}
+  .errhead{background:#3a1418; padding:11px 16px; font-weight:700; color:#ff9a9a; font-size:15px}
+  .errbody{padding:13px 16px}
+  .errbody h4{margin:0 0 4px; color:var(--yellow); font-size:13px; text-transform:uppercase}
+  .errbody ul{margin:6px 0 0; padding-left:20px} .errbody li{margin:5px 0}
+  .errline{background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:8px 0; font-family:Consolas,monospace; font-size:14px; color:#ffd479}
+  .errline b{color:var(--red)}
+  details.raw summary{color:var(--muted); font-size:13px; font-weight:400}
+  details.raw pre{background:#0d1117; font-size:12.5px; color:#ff9a9a; margin-top:8px}
+
+  /* ---------- ШТОРКА-СПРАВОЧНИК ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:60; opacity:0; pointer-events:none; transition:opacity .2s}
+  .overlay.open{opacity:1; pointer-events:auto}
+  .drawer{position:fixed; top:0; right:0; height:100%; width:420px; max-width:92vw; background:var(--panel);
+    border-left:1px solid var(--border); z-index:70; transform:translateX(100%); transition:transform .25s; overflow-y:auto; box-shadow:-10px 0 40px rgba(0,0,0,.4)}
+  .drawer.open{transform:translateX(0)}
+  .drawer-head{position:sticky; top:0; background:var(--panel2); padding:14px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border)}
+  .drawer-head h3{margin:0; color:var(--yellow)}
+  .drawer-close{background:none; border:none; color:var(--ink); font-size:24px; cursor:pointer; line-height:1}
+  .drawer-body{padding:16px 18px 60px}
+  .drawer-body pre{font-size:13px}
+  .progress{font-size:14px; color:var(--muted); margin:6px 0 18px}
+  .progress b{color:var(--green)}
+  footer{text-align:center; color:var(--muted); margin-top:30px; font-size:14px}
+
+  /* ---------- УРОКИ / ПОШАГОВАЯ ТРАССИРОВКА ---------- */
+  .lesson{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:8px 20px 20px; margin:22px 0}
+  .lesson h3{color:var(--accent); font-size:20px; margin:14px 0 6px}
+  .analogy{background:rgba(192,132,252,.10); border-left:4px solid var(--purple); padding:10px 16px; border-radius:8px; margin:12px 0}
+  .try{background:rgba(251,191,36,.10); border-left:4px solid var(--yellow); padding:10px 16px; border-radius:8px; margin:12px 0; font-size:15px}
+  .lesson-code{width:100%; min-height:84px; background:var(--code); color:#e6edf3; border:1px solid var(--border); border-radius:10px; font-family:Consolas,monospace; font-size:15px; line-height:1.55; padding:12px 14px; resize:vertical; tab-size:4}
+  .trace-bar{display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap}
+  .trace-bar button{border:none; border-radius:9px; padding:10px 16px; font-size:15px; font-weight:700; cursor:pointer}
+  .trace-bar .main{background:var(--green); color:#06210f}
+  .trace-bar .fast{background:var(--panel2); color:var(--ink); border:1px solid var(--border); font-weight:600}
+  .trace-view{margin-top:14px; background:var(--code); border:1px solid var(--border); border-radius:12px; padding:14px}
+  .codeview{font-family:Consolas,monospace; font-size:14.5px; overflow-x:auto}
+  .codeline{display:flex; gap:6px; padding:3px 8px; border-radius:6px; align-items:baseline}
+  .codeline.cur{background:rgba(76,201,240,.18); box-shadow:inset 0 0 0 1px var(--accent)}
+  .codeline .ln{color:#5a6b78; min-width:22px; text-align:right; user-select:none; flex:none}
+  .codeline .ar{min-width:16px; flex:none; color:var(--accent)}
+  .codeline .src{white-space:pre}
+  .state{display:flex; gap:12px; flex-wrap:wrap; margin-top:14px}
+  .vars,.lesson-out{flex:1; min-width:210px; background:#0d1117; border:1px solid var(--border); border-radius:10px; padding:10px 12px}
+  .vars h5,.lesson-out h5{margin:0 0 8px; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+  .varcard{display:inline-flex; gap:6px; align-items:center; background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:5px 10px; margin:3px 4px 3px 0; font-family:Consolas,monospace; font-size:14px; transition:background .15s}
+  .varcard.changed{background:rgba(74,222,128,.20); border-color:var(--green)}
+  .varcard .vn{color:var(--accent)} .varcard .eq{color:var(--muted)} .varcard .vv{color:var(--green)}
+  .lesson-out pre{margin:0; color:var(--green); white-space:pre-wrap; font-size:13.5px; min-height:18px}
+  .player{display:flex; gap:8px; align-items:center; margin-top:14px; flex-wrap:wrap}
+  .player button{background:var(--panel2); color:var(--ink); border:1px solid var(--border); border-radius:8px; padding:9px 15px; font-weight:600; cursor:pointer; font-size:15px}
+  .player button.main{background:var(--accent); color:#06121a; border-color:var(--accent)}
+  .player button:disabled{opacity:.4; cursor:default}
+  .stepinfo{color:var(--muted); font-size:14px; margin-left:4px}
+  .stepinfo.done{color:var(--green); font-weight:700}
+  .trace-warn{background:rgba(248,113,113,.12); border-left:4px solid var(--red); border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:14px}
+
+  /* ---------- ТЕЛЕФОН ---------- */
+  @media (max-width:640px){
+    body{font-size:16px}
+    .topbar-inner{padding:8px 12px; gap:8px}
+    .brand{font-size:16px; width:100%; text-align:center}
+    .tab{padding:8px 11px; font-size:13px}
+    .ref-btn{padding:8px 11px; font-size:13px}
+    .wrap{padding:16px 12px 90px}
+    h2{font-size:20px} h3{font-size:17px}
+    pre{font-size:13px; padding:12px}
+    .io > div{min-width:100%}
+    table{font-size:14px; display:block; overflow-x:auto}
+    textarea{font-size:16px}
+    .controls button{flex:1; min-width:120px}
+    .drawer{width:100%; max-width:100%}
+    .state{gap:10px}
+    .vars,.lesson-out{min-width:100%}
+    .lesson-code{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== ШАПКА ===== -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">🐍 Python к зачёту</span>
+    <div class="tabs">
+      <button class="tab active" data-view="lessons">🧩 Уроки</button>
+      <button class="tab" data-view="learn">📘 Учебник</button>
+      <button class="tab" data-view="tasks">🏋️ Задачник <span class="cnt" id="tab-cnt"></span></button>
+      <button class="tab" data-view="sandbox">🧪 Песочница</button>
+    </div>
+    <button class="ref-btn" id="open-ref">📖 Справочник</button>
+    <div class="pystatus" id="pystatus">Python загрузится при первом запуске кода</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ============ УРОКИ ============ -->
+<div class="view active" id="view-lessons">
+  <h1>🧩 Уроки — как вообще работает Python</h1>
+  <p class="lead">Здесь всё по-простому. У каждого урока — маленький код, объяснение «на пальцах» и кнопка <b>🐢 Показать по шагам</b>. Она выполняет программу медленно: подсвечивает строку, которая сейчас работает, показывает, что лежит в переменных-«коробочках», и что напечатано. Любой код можно <b>поменять</b> и нажать заново — увидишь, что изменится.</p>
+  <div id="lessons-list"></div>
+</div>
+
+<!-- ============ УЧЕБНИК ============ -->
+<div class="view" id="view-learn">
+  <h1>📘 Учебник</h1>
+  <p class="lead">Теория по основам Python. Кнопка <b>📖 Справочник</b> вверху открывает шпаргалку поверх любой вкладки — можно подсматривать прямо во время решения задач.</p>
+
+  <h2>1. Ввод и вывод</h2>
+<pre><code><span class="fn">print</span>(<span class="str">"Привет!"</span>)        <span class="cm"># печать на экран</span>
+<span class="fn">print</span>(<span class="str">"Сумма:"</span>, <span class="num">5</span>)      <span class="cm"># Сумма: 5  (запятая ставит пробел)</span>
+
+name = <span class="fn">input</span>()           <span class="cm"># input() ВСЕГДА возвращает строку</span>
+n = <span class="fn">int</span>(<span class="fn">input</span>())      <span class="cm"># строку "5" превратили в число 5</span></code></pre>
+  <div class="note warn">⚠️ Для математики над введёнными числами всегда оборачивай ввод в <code>int()</code>.</div>
+
+  <h2>2. Типы данных</h2>
+  <table>
+    <tr><th>Тип</th><th>Что это</th><th>Пример</th></tr>
+    <tr><td><code>str</code></td><td>строка (текст)</td><td><code>"кот"</code>, <code>"123"</code></td></tr>
+    <tr><td><code>int</code></td><td>целое число</td><td><code>42</code>, <code>-7</code></td></tr>
+    <tr><td><code>float</code></td><td>дробное число</td><td><code>3.14</code></td></tr>
+    <tr><td><code>bool</code></td><td>True / False</td><td><code>True</code></td></tr>
+    <tr><td><code>list</code></td><td>список</td><td><code>[1, 2, 3]</code></td></tr>
+  </table>
+<pre><code><span class="fn">int</span>(<span class="str">"5"</span>)   <span class="cm"># 5</span>      <span class="fn">str</span>(<span class="num">5</span>)   <span class="cm"># "5"</span>      <span class="fn">len</span>(<span class="str">"кот"</span>)   <span class="cm"># 3</span>
+<span class="str">"0"</span> <span class="kw">in</span> <span class="fn">str</span>(<span class="num">105</span>)            <span class="cm"># True — есть ли цифра 0 в числе</span></code></pre>
+
+  <h2>3. True / False и сравнения</h2>
+  <table>
+    <tr><th>Оператор</th><th>Значение</th><th>Оператор</th><th>Значение</th></tr>
+    <tr><td><code>==</code></td><td>равно</td><td><code>and</code></td><td>И (оба)</td></tr>
+    <tr><td><code>!=</code></td><td>не равно</td><td><code>or</code></td><td>ИЛИ (хоть один)</td></tr>
+    <tr><td><code>&gt; &lt; &gt;= &lt;=</code></td><td>больше / меньше</td><td><code>not</code></td><td>НЕ</td></tr>
+    <tr><td><code>in</code></td><td>содержится в</td><td><code>not in</code></td><td>отсутствует</td></tr>
+  </table>
+
+  <h2>4. if / elif / else</h2>
+<pre><code>age = <span class="fn">int</span>(<span class="fn">input</span>())
+<span class="kw">if</span> age &gt;= <span class="num">18</span>:
+    <span class="fn">print</span>(<span class="str">"Взрослый"</span>)
+<span class="kw">elif</span> age &gt;= <span class="num">14</span>:
+    <span class="fn">print</span>(<span class="str">"Подросток"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Ребёнок"</span>)</code></pre>
+  <div class="note">📌 Отступ <b>4 пробела</b> обязателен. <code>==</code> — сравнение, <code>=</code> — присваивание.</div>
+
+  <h2>5. Списки</h2>
+<pre><code>fruits = [<span class="str">"яблоко"</span>, <span class="str">"банан"</span>, <span class="str">"вишня"</span>]   <span class="cm"># индексы: 0, 1, 2</span>
+fruits[<span class="num">0</span>]    <span class="cm"># яблоко</span>      fruits[-<span class="num">1</span>]   <span class="cm"># вишня (последний)</span>
+<span class="fn">len</span>(fruits)  <span class="cm"># 3</span>
+
+sp = []
+sp.<span class="fn">append</span>(<span class="str">"кот"</span>)        <span class="cm"># добавить в конец</span>
+<span class="str">"кот"</span> <span class="kw">in</span> sp             <span class="cm"># True — есть ли</span>
+sp.<span class="fn">index</span>(<span class="str">"кот"</span>)         <span class="cm"># 0 — на каком месте</span>
+sp.<span class="fn">count</span>(<span class="str">"кот"</span>)         <span class="cm"># 1 — сколько раз</span></code></pre>
+  <div class="note warn">⚠️ <code>.index()</code> упадёт, если элемента нет — сначала проверяй <code>if x in sp</code>.</div>
+
+  <h2>6. Цикл for и range</h2>
+<pre><code><span class="kw">for</span> fruit <span class="kw">in</span> [<span class="str">"яблоко"</span>, <span class="str">"банан"</span>]:
+    <span class="fn">print</span>(fruit)
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):       <span class="cm"># 0,1,2,3,4 (5 НЕ входит)</span>
+    <span class="fn">print</span>(i)
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>):    <span class="cm"># 1,2,3,4,5</span>
+    <span class="fn">print</span>(i)</code></pre>
+  <div class="note tip">💡 От a до b <b>включительно</b> → <code>range(a, b + 1)</code>.</div>
+
+  <h2>7. Цикл while и break</h2>
+<pre><code>n = <span class="num">1</span>
+<span class="kw">while</span> n &lt;= <span class="num">3</span>:
+    <span class="fn">print</span>(n)
+    n = n + <span class="num">1</span>            <span class="cm"># обязательно менять, иначе вечный цикл!</span>
+
+<span class="cm"># чтение до стоп-слова:</span>
+data = []
+<span class="kw">while</span> <span class="kw">True</span>:
+    x = <span class="fn">input</span>()
+    <span class="kw">if</span> x == <span class="str">"стоп"</span>:
+        <span class="kw">break</span>             <span class="cm"># выйти из цикла</span>
+    data.<span class="fn">append</span>(x)</code></pre>
+
+  <h2>8. Строки: split, join, count, lower</h2>
+<pre><code><span class="str">"кот пёс мышь"</span>.<span class="fn">split</span>()        <span class="cm"># ["кот","пёс","мышь"]</span>
+<span class="str">"a : b : c"</span>.<span class="fn">split</span>(<span class="str">" : "</span>)    <span class="cm"># ["a","b","c"]</span>
+<span class="str">"-"</span>.<span class="fn">join</span>([<span class="str">"кот"</span>,<span class="str">"пёс"</span>])     <span class="cm"># "кот-пёс"</span>
+<span class="str">"Привет"</span>.<span class="fn">lower</span>()           <span class="cm"># "привет"</span>
+<span class="str">"кошка"</span>.<span class="fn">count</span>(<span class="str">"к"</span>)         <span class="cm"># 2</span>
+<span class="fn">ord</span>(<span class="str">"A"</span>)                    <span class="cm"># 65 — код символа</span></code></pre>
+  <div class="note">📌 <code>split</code> = строка→список, <code>join</code> = список→строка (туда-обратно).</div>
+
+  <h2>9. Списочные выражения</h2>
+<pre><code>[ выражение <span class="kw">for</span> элемент <span class="kw">in</span> последовательность <span class="kw">if</span> условие ]
+<span class="cm">#   что кладём       перебираем              фильтр (необязателен)</span>
+
+[x * <span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]]              <span class="cm"># [2, 4, 6]</span>
+[i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>,<span class="num">6</span>) <span class="kw">if</span> i % <span class="num">2</span> == <span class="num">0</span>]  <span class="cm"># [2, 4]</span></code></pre>
+  <div class="note tip">💡 Открой вкладку <b>🏋️ Задачник</b> — там 12 задач, которые можно решать прямо в браузере. Прогресс сохраняется.</div>
+</div>
+
+<!-- ============ ЗАДАЧНИК ============ -->
+<div class="view" id="view-tasks">
+  <h1>🏋️ Задачник</h1>
+  <p class="progress">Решено: <b id="solved-count">0</b> из <span id="total-count">0</span>. Прогресс сохраняется в этом браузере автоматически.</p>
+  <div id="tasks"></div>
+</div>
+
+<!-- ============ ПЕСОЧНИЦА ============ -->
+<div class="view" id="view-sandbox">
+  <h1>🧪 Песочница</h1>
+  <p class="lead">Пиши любой код и запускай. При ошибке покажу простым языком, что не так. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> — запуск.</p>
+  <div class="lbl">✏️ Код
+    <span style="display:flex; gap:6px; flex-wrap:wrap">
+      <button class="ghost" data-ex="hello">привет</button>
+      <button class="ghost" data-ex="loop">цикл</button>
+      <button class="ghost" data-ex="err1">ошибка: имя</button>
+      <button class="ghost" data-ex="err2">ошибка: типы</button>
+    </span>
+  </div>
+  <textarea class="code" id="sb-code" spellcheck="false" style="min-height:220px"></textarea>
+  <div class="lbl">⌨️ Ввод (stdin)</div>
+  <textarea class="stdin" id="sb-stdin" spellcheck="false">Аня</textarea>
+  <div class="controls"><button class="run" id="sb-run">▶ Запустить</button><button class="check" id="sb-clear">Очистить</button></div>
+  <div class="lbl">Вывод</div>
+  <pre class="output empty" id="sb-out">—</pre>
+  <div id="sb-err"></div>
+</div>
+
+<footer>🐍 Удачи на зачёте! Учебник · Задачник · Песочница — всё в одном месте.</footer>
+</div>
+
+<!-- ===== ШТОРКА-СПРАВОЧНИК ===== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><h3>📖 Справочник</h3><button class="drawer-close" id="close-ref">×</button></div>
+  <div class="drawer-body">
+    <p class="lead" style="font-size:15px">Шпаргалка — можно держать открытой, пока решаешь.</p>
+<pre><code><span class="cm"># --- ВВОД ---</span>
+s = <span class="fn">input</span>()                 <span class="cm"># строка</span>
+n = <span class="fn">int</span>(<span class="fn">input</span>())            <span class="cm"># число</span>
+words = <span class="fn">input</span>().<span class="fn">split</span>()       <span class="cm"># список слов</span>
+parts = <span class="fn">input</span>().<span class="fn">split</span>(<span class="str">" : "</span>) <span class="cm"># по разделителю</span>
+
+<span class="cm"># --- ЧТЕНИЕ ДО СТОП/ПУСТОЙ СТРОКИ ---</span>
+data = []
+<span class="kw">while</span> <span class="kw">True</span>:
+    x = <span class="fn">input</span>()
+    <span class="kw">if</span> x == <span class="str">"стоп"</span>: <span class="kw">break</span>
+    data.<span class="fn">append</span>(x)
+
+<span class="cm"># --- ДИАПАЗОН ВКЛЮЧИТЕЛЬНО ---</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(a, b + <span class="num">1</span>): ...
+
+<span class="cm"># --- СПИСОК / ПОИСК ---</span>
+sp.<span class="fn">append</span>(x)   x <span class="kw">in</span> sp   sp.<span class="fn">index</span>(x)
+sp.<span class="fn">count</span>(x)   <span class="fn">len</span>(sp)
+
+<span class="cm"># --- СТРОКИ ---</span>
+<span class="str">"-"</span>.<span class="fn">join</span>(sp)   s.<span class="fn">lower</span>()   s.<span class="fn">count</span>(c)
+<span class="fn">str</span>(n)   <span class="fn">ord</span>(c)
+
+<span class="cm"># --- СПИСОЧНОЕ ВЫРАЖЕНИЕ ---</span>
+[выр <span class="kw">for</span> x <span class="kw">in</span> что_то <span class="kw">if</span> условие]
+
+<span class="cm"># --- ЦИКЛ ПО КРУГУ ---</span>
+words[i % <span class="fn">len</span>(words)]
+
+<span class="cm"># --- ЕСТЬ ЛИ ЦИФРА 0 ---</span>
+<span class="str">"0"</span> <span class="kw">in</span> <span class="fn">str</span>(i)</code></pre>
+    <div class="note tip" style="font-size:14px"><b>Ловушки:</b> input() даёт строку → нужен int(); range(a,b) не включает b → пиши b+1; индексы с 0; перед .index() проверяй in; отступ 4 пробела; == сравнение, = присваивание.</div>
+  </div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const LS = "pystudy:";
+const store = {
+  get:(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v===null?d:v; }catch(e){ return d; } },
+  set:(k,v)=>{ try{ localStorage.setItem(LS+k,v); }catch(e){} }
+};
+
+/* ---------- ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ---------- */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('view-'+t.dataset.view).classList.add('active');
+  store.set('lastView', t.dataset.view);
+  window.scrollTo(0,0);
+}));
+
+/* ---------- ШТОРКА-СПРАВОЧНИК ---------- */
+const drawer = document.getElementById('drawer'), overlay = document.getElementById('overlay');
+function openRef(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+function closeRef(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+document.getElementById('open-ref').addEventListener('click', openRef);
+document.getElementById('close-ref').addEventListener('click', closeRef);
+overlay.addEventListener('click', closeRef);
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeRef(); });
+
+/* ---------- PYODIDE (один на всё приложение) ---------- */
+let pyP = null;
+const pyStatus = document.getElementById('pystatus');
+function loadPy(){
+  if(!pyP){
+    pyStatus.textContent = "⏳ Загружаю Python в браузер…";
+    pyStatus.className = "pystatus loading";
+    pyP = loadPyodide().then(py => {
+      pyStatus.textContent = "✓ Python готов — код выполняется здесь, в браузере";
+      pyStatus.className = "pystatus ready";
+      return py;
+    });
+  }
+  return pyP;
+}
+
+async function runUserCode(code, stdin){
+  const py = await loadPy();
+  py.globals.set("__stdin_data", stdin);
+  py.globals.set("__user_code", code);
+  await py.runPythonAsync(`
+import sys, io, builtins, traceback
+__lines = iter(__stdin_data.split("\\n"))
+def __input(prompt=""):
+    try: return next(__lines)
+    except StopIteration: raise EOFError("input() запросил больше строк, чем есть в поле Ввод")
+builtins.input = __input
+__buf = io.StringIO(); __old = sys.stdout; sys.stdout = __buf
+__etype=None; __emsg=None; __eline=None; __etb=None
+try:
+    __c = compile(__user_code, "<твой код>", "exec")
+    exec(__c, {"__name__":"__main__", "input":__input})
+except SyntaxError as e:
+    __etype=type(e).__name__; __emsg=str(e.msg); __eline=e.lineno; __etb=traceback.format_exc()
+except Exception as e:
+    __etype=type(e).__name__; __emsg=str(e)
+    __tb=e.__traceback__
+    while __tb is not None:
+        if __tb.tb_frame.f_code.co_filename=="<твой код>": __eline=__tb.tb_lineno
+        __tb=__tb.tb_next
+    __etb=traceback.format_exc()
+finally:
+    sys.stdout=__old
+__out_text=__buf.getvalue()
+`);
+  return {
+    out: py.globals.get("__out_text"),
+    etype: py.globals.get("__etype"),
+    emsg: py.globals.get("__emsg"),
+    eline: py.globals.get("__eline"),
+    etb: py.globals.get("__etb")
+  };
+}
+
+function escapeHtml(s){ return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+/* ---------- ОБЪЯСНЕНИЕ ОШИБОК ---------- */
+function explain(type, msg){
+  const m=(msg||"").toLowerCase(); let title=type, items=[];
+  if(type==="SyntaxError" && (m.includes("was never closed")||m.includes("unexpected eof"))){
+    title="Незакрытая скобка или кавычка";
+    items=["Где-то открыл <code>(</code>, <code>[</code>, <code>{</code> или кавычку и не закрыл.","Проверь пары скобок/кавычек."];
+  } else if(type==="SyntaxError" && m.includes("invalid syntax")){
+    title="Синтаксическая ошибка";
+    items=["Чаще всего — забыл <b>двоеточие</b> <code>:</code> в конце <code>if</code>/<code>for</code>/<code>while</code>/<code>def</code>.","Или опечатка, либо <code>=</code> вместо <code>==</code> в условии."];
+  } else if(type==="IndentationError" || (type==="SyntaxError" && m.includes("indent"))){
+    title="Проблема с отступами";
+    items=["После строки с <code>:</code> следующая должна быть <b>с отступом 4 пробела</b>.","Не смешивай пробелы и табы.","Строки одного блока — с одинаковым отступом."];
+  } else if(type==="NameError"){
+    const n=(msg.match(/name '(.+?)'/)||[])[1];
+    title="Используется несуществующее имя"+(n?`: ${n}`:"");
+    items=[n?`Python не знает, что такое <code>${n}</code>.`:"Имя нигде не задано.","Причины: <b>опечатка</b>; переменную не создали выше; забыл <b>кавычки</b> у текста.","Регистр важен: <code>Price</code> ≠ <code>price</code>."];
+  } else if(type==="TypeError" && (m.includes("concatenate")||m.includes("unsupported operand")||m.includes("int and str")||m.includes("not 'str'"))){
+    title="Смешаны число и строка";
+    items=["Нельзя складывать строку и число: <code>\"Мне \" + 5</code> — ошибка.","Преврати число в строку: <code>str(5)</code>, или используй запятые: <code>print(\"Мне\", 5)</code>.","Если надо посчитать — преврати строку в число <code>int(...)</code>."];
+  } else if(type==="TypeError"){
+    title="Операция не подходит к этим типам";
+    items=["Проверь, что действие применимо к этим значениям.","Часто помогает <code>str(...)</code> или <code>int(...)</code>.", msg?`Текст: <code>${escapeHtml(msg)}</code>`:""];
+  } else if(type==="ValueError" && m.includes("invalid literal for int")){
+    title="int() не смог превратить строку в число";
+    items=["<code>int(\"abc\")</code> или <code>int(\"\")</code> — внутри не целое число.","Если <code>int(input())</code> — проверь, что в поле «Ввод» на этой строке число."];
+  } else if(type==="ValueError"){
+    title="Неподходящее значение"; items=["Тип верный, но «не того вида».", msg?`Текст: <code>${escapeHtml(msg)}</code>`:""];
+  } else if(type==="IndexError"){
+    title="Обращение к несуществующему элементу списка";
+    items=["Просишь индекс, которого нет (список короче).","Нумерация <b>с 0</b>: в списке из 3 элементов индексы 0,1,2.","Последний — <code>sp[-1]</code>, длина — <code>len(sp)</code>."];
+  } else if(type==="KeyError"){
+    title="Нет такого ключа в словаре"; items=["Проверь написание ключа или <code>if ключ in словарь</code>."];
+  } else if(type==="ZeroDivisionError"){
+    title="Деление на ноль"; items=["Нельзя делить на 0 (<code>/</code>, <code>//</code>, <code>%</code>).","Добавь проверку <code>if делитель != 0:</code>."];
+  } else if(type==="EOFError"){
+    title="input() запросил данные, а их больше нет";
+    items=["Вызовов <code>input()</code> больше, чем строк в поле «Ввод».","Добавь строки в нижнее поле — каждая строка = один input()."];
+  } else if(type==="AttributeError"){
+    const me=(msg.match(/has no attribute '(.+?)'/)||[])[1];
+    title="Нет такого метода/свойства"+(me?`: ${me}`:"");
+    items=[me?`Скорее всего <b>опечатка</b> в <code>.${me}()</code>.`:"Проверь имя метода после точки.","Правильные: <code>.append()</code>, <code>.lower()</code>, <code>.split()</code>, <code>.count()</code>, <code>.index()</code>."];
+  } else if(type==="ModuleNotFoundError"||type==="ImportError"){
+    title="Модуль не найден"; items=["В браузерном Python не все библиотеки доступны.","Для учебных задач import обычно не нужен."];
+  } else if(type==="RecursionError"){
+    title="Слишком глубокая рекурсия"; items=["Проверь условие выхода — должна быть ветка без вызова себя."];
+  } else {
+    title=type||"Ошибка"; items=[msg?`Текст: <code>${escapeHtml(msg)}</code>`:"Смотри traceback ниже."];
+  }
+  return {title, items: items.filter(Boolean)};
+}
+
+function errorHtml(type,msg,line,tb,codeText){
+  const {title,items}=explain(type,msg);
+  const lines=(codeText||"").split("\n"); let lh="";
+  if(line && lines[line-1]!==undefined)
+    lh=`<div class="errline">Строка <b>${line}</b>:&nbsp; ${escapeHtml(lines[line-1])||"(пустая строка)"}</div>`;
+  return `<div class="errbox"><div class="errhead">⚠️ ${escapeHtml(title)}</div><div class="errbody">${lh}
+    <h4>На что обратить внимание</h4><ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>
+    <details class="raw"><summary>Технический traceback</summary><pre>${escapeHtml(tb||"")}</pre></details></div></div>`;
+}
+
+/* редактор: Tab = 4 пробела */
+function attachEditor(el, onChange){
+  el.addEventListener('keydown', e => {
+    if(e.key==='Tab'){ e.preventDefault();
+      const s=el.selectionStart, en=el.selectionEnd;
+      el.value=el.value.slice(0,s)+"    "+el.value.slice(en);
+      el.selectionStart=el.selectionEnd=s+4;
+      if(onChange) onChange();
+    }
+  });
+  if(onChange) el.addEventListener('input', onChange);
+}
+function norm(s){ return (s||"").replace(/\r/g,"").replace(/[ \t]+$/gm,"").replace(/\n+$/,"").trim(); }
+
+/* ---------- ЗАДАЧИ ---------- */
+const TASKS = [
+  {id:"t1", title:"1. Сумма до нуля", tag:"while",
+    desc:"Вводятся целые числа по одному в строке. Как только встретился 0 — закончить и вывести сумму всех чисел до него (0 не считается).",
+    stdin:"5\n8\n2\n0", expected:"15",
+    hint:"total = 0. while True: читай число, если 0 — break, иначе прибавляй. В конце print(total)."},
+  {id:"t2", title:"2. Чётные в диапазоне", tag:"for · списочное",
+    desc:"Вводятся a и b (по строке). Выведи СПИСОК чётных чисел от a до b включительно. Списочное выражение.",
+    stdin:"3\n12", expected:"[4, 6, 8, 10, 12]",
+    hint:"[i for i in range(a, b+1) if i % 2 == 0]. Не забудь b+1."},
+  {id:"t3", title:"3. Гласные буквы", tag:"for · if · count",
+    desc:"Вводится строка. Посчитай количество гласных (a,e,i,o,u,y — латиница, регистр не важен). Выведи число.",
+    stdin:"Hello World", expected:"3",
+    hint:".lower(), затем for c in s: if c in 'aeiouy': count += 1."},
+  {id:"t4", title:"4. Наибольшее слово", tag:"for · len",
+    desc:"Строка слов через пробел. Выведи самое длинное слово (при равенстве — первое).",
+    stdin:"кот слон ёж бегемот лев", expected:"бегемот",
+    hint:"best=''. for word in input().split(): if len(word) > len(best): best = word."},
+  {id:"t5", title:"5. Кратные 3 или 5", tag:"списочное · or",
+    desc:"Вводится n. Выведи СПИСОК чисел от 1 до n включительно, делящихся на 3 ИЛИ на 5. Списочное выражение.",
+    stdin:"16", expected:"[3, 5, 6, 9, 10, 12, 15]",
+    hint:"условие (i % 3 == 0 or i % 5 == 0), range(1, n+1)."},
+  {id:"t6", title:"6. FizzBuzz", tag:"if · elif · else",
+    desc:"Вводится n. Для чисел 1..n: делится на 3 и 5 → 'FizzBuzz', только на 3 → 'Fizz', только на 5 → 'Buzz', иначе число. По одному в строке.",
+    stdin:"15", expected:"1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz",
+    hint:"Сначала проверяй и на 3 и на 5 (i%3==0 and i%5==0), потом на 3, потом на 5, потом else."},
+  {id:"t7", title:"7. Слова наоборот", tag:"split · join",
+    desc:"Строка слов через пробел. Выведи слова в обратном порядке через пробел.",
+    stdin:"one two three four", expected:"four three two one",
+    hint:"words = input().split(); ' '.join(words[::-1])."},
+  {id:"t8", title:"8. Палиндром", tag:"if · сравнение",
+    desc:"Вводится слово. Палиндром (читается одинаково с двух сторон) → 'YES', иначе 'NO'. Регистр не важен.",
+    stdin:"Argentina", expected:"NO",
+    hint:"s = input().lower(); сравни s == s[::-1]."},
+  {id:"t9", title:"9. Уникальные слова", tag:"for · in",
+    desc:"Строка слов через пробел. Выведи СПИСОК слов без повторов, сохраняя порядок первого появления.",
+    stdin:"кот пёс кот мышь пёс кот", expected:"['кот', 'пёс', 'мышь']",
+    hint:"result=[]. for word in ...: if word not in result: result.append(word)."},
+  {id:"t10", title:"10. Таблица умножения", tag:"вложенный for",
+    desc:"Вводится n. Для каждого i от 1 до n выведи строку произведений i*1 .. i*n через пробел.",
+    stdin:"3", expected:"1 2 3\n2 4 6\n3 6 9",
+    hint:"for i in range(1,n+1): ' '.join(str(i*j) for j in range(1,n+1))."},
+  {id:"t11", title:"11. Среднее", tag:"sum · len",
+    desc:"Вводятся числа через пробел в одной строке. Выведи их среднее (сумма / количество).",
+    stdin:"10 20 30 40", expected:"25.0",
+    hint:"nums = [int(x) for x in input().split()]; sum(nums)/len(nums)."},
+  {id:"t12", title:"12. Свободные кассы", tag:"while · for · not in",
+    desc:"Номера занятых касс по одному до пустой строки. Выведи свободные — от 1 до максимума, которых нет, по возрастанию, по одному в строке.",
+    stdin:"3\n5\n11\n7\n12\n", expected:"1\n2\n4\n6\n8\n9\n10",
+    hint:"Читай в список до пустой строки. top=max(busy). for i in range(1,top+1): if i not in busy: print(i)."}
+];
+
+const tasksWrap = document.getElementById('tasks');
+document.getElementById('total-count').textContent = TASKS.length;
+document.getElementById('tab-cnt').textContent = "0/"+TASKS.length;
+
+function refreshProgress(){
+  const solved = TASKS.filter(t => store.get('solved:'+t.id)==="1").length;
+  document.getElementById('solved-count').textContent = solved;
+  document.getElementById('tab-cnt').textContent = solved+"/"+TASKS.length;
+}
+
+TASKS.forEach(t => {
+  const el = document.createElement('div');
+  el.className = 'task' + (store.get('solved:'+t.id)==="1" ? ' solved':'');
+  el.innerHTML = `
+    <h3><span class="check-ic" style="${store.get('solved:'+t.id)==="1"?'':'display:none'}">✓</span>${t.title}<span class="badge">${t.tag}</span></h3>
+    <p>${t.desc}</p>
+    <div class="io">
+      <div><h4>Пример ввода</h4><pre>${escapeHtml(t.stdin)}</pre></div>
+      <div><h4>Ожидаемый вывод</h4><pre>${escapeHtml(t.expected)}</pre></div>
+    </div>
+    <div class="lbl">✏️ Твой код</div>
+    <textarea class="code" spellcheck="false" placeholder="# пиши решение здесь"></textarea>
+    <div class="lbl">⌨️ Ввод (stdin)</div>
+    <textarea class="stdin" spellcheck="false"></textarea>
+    <div class="controls"><button class="run">▶ Запустить</button><button class="check">✓ Проверить</button></div>
+    <div class="lbl">Вывод</div>
+    <pre class="output empty">—</pre>
+    <div class="errslot"></div>
+    <div class="verdict"></div>
+    <details class="hint"><summary>💡 Подсказка</summary><p>${t.hint}</p></details>`;
+  tasksWrap.appendChild(el);
+
+  const codeEl=el.querySelector('.code'), stdinEl=el.querySelector('.stdin'),
+        outEl=el.querySelector('.output'), errSlot=el.querySelector('.errslot'),
+        verdictEl=el.querySelector('.verdict'), checkIc=el.querySelector('.check-ic'),
+        runBtn=el.querySelector('.run'), checkBtn=el.querySelector('.check');
+
+  codeEl.value = store.get('code:'+t.id, "");
+  stdinEl.value = store.get('stdin:'+t.id, t.stdin);
+  attachEditor(codeEl, ()=>store.set('code:'+t.id, codeEl.value));
+  stdinEl.addEventListener('input', ()=>store.set('stdin:'+t.id, stdinEl.value));
+
+  async function exec(){
+    runBtn.disabled=true; checkBtn.disabled=true; verdictEl.textContent=""; errSlot.innerHTML="";
+    outEl.className="output"; outEl.textContent="⏳ Выполняю…";
+    try{
+      const r = await runUserCode(codeEl.value, stdinEl.value);
+      if(r.out && r.out.length){ outEl.className="output"; outEl.textContent=r.out; }
+      else { outEl.className="output empty"; outEl.textContent="(программа ничего не вывела)"; }
+      if(r.etype) errSlot.innerHTML = errorHtml(r.etype,r.emsg,r.eline,r.etb,codeEl.value);
+      return r;
+    }catch(e){ outEl.className="output empty"; outEl.textContent="—";
+      errSlot.innerHTML=`<div class="errbox"><div class="errhead">⚠️ Не удалось запустить</div><div class="errbody">${escapeHtml(String(e))}</div></div>`;
+      return {etype:"JS"};
+    }finally{ runBtn.disabled=false; checkBtn.disabled=false; }
+  }
+  runBtn.addEventListener('click', exec);
+  checkBtn.addEventListener('click', async ()=>{
+    const r = await exec();
+    if(r.etype){ verdictEl.className="verdict no"; verdictEl.textContent="✗ Сначала исправь ошибку"; return; }
+    if(norm(r.out)===norm(t.expected)){
+      verdictEl.className="verdict ok"; verdictEl.textContent="✓ Верно! Молодец 🎉";
+      store.set('solved:'+t.id,"1"); el.classList.add('solved'); checkIc.style.display=""; refreshProgress();
+    } else {
+      verdictEl.className="verdict no"; verdictEl.textContent="✗ Пока не совпадает с ожидаемым. Сравни внимательно.";
+    }
+  });
+});
+refreshProgress();
+
+/* ---------- ПЕСОЧНИЦА ---------- */
+const EX = {
+  hello:'print("Привет, мир!")',
+  loop:'total = 0\nfor i in range(1, 6):\n    total = total + i\n    print("шаг", i, "сумма", total)\nprint("Итого:", total)',
+  err1:'# опечатка в имени\nprice = 100\nprint(prise)',
+  err2:'# число + строка\nage = 5\nprint("Мне " + age + " лет")'
+};
+const sbCode=document.getElementById('sb-code'), sbStdin=document.getElementById('sb-stdin'),
+      sbOut=document.getElementById('sb-out'), sbErr=document.getElementById('sb-err'), sbRun=document.getElementById('sb-run');
+sbCode.value = store.get('sandbox:code', '# Пиши Python здесь и жми «Запустить»\nname = input()\nprint("Привет,", name + "!")\nfor i in range(1, 4):\n    print(i, "x 2 =", i * 2)');
+sbStdin.value = store.get('sandbox:stdin', 'Аня');
+attachEditor(sbCode, ()=>store.set('sandbox:code', sbCode.value));
+sbStdin.addEventListener('input', ()=>store.set('sandbox:stdin', sbStdin.value));
+document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{ sbCode.value=EX[b.dataset.ex]; sbErr.innerHTML=""; store.set('sandbox:code', sbCode.value); }));
+sbCode.addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); sbExec(); } });
+document.getElementById('sb-clear').addEventListener('click',()=>{ sbOut.textContent="—"; sbOut.className="output empty"; sbErr.innerHTML=""; });
+async function sbExec(){
+  sbRun.disabled=true; sbErr.innerHTML=""; sbOut.className="output"; sbOut.textContent="⏳ Выполняю…";
+  try{
+    const r = await runUserCode(sbCode.value, sbStdin.value);
+    if(r.out && r.out.length){ sbOut.className="output"; sbOut.textContent=r.out; }
+    else { sbOut.className="output empty"; sbOut.textContent="(программа ничего не вывела)"; }
+    if(r.etype) sbErr.innerHTML = errorHtml(r.etype,r.emsg,r.eline,r.etb,sbCode.value);
+  }catch(e){ sbOut.className="output empty"; sbOut.textContent="—";
+    sbErr.innerHTML=`<div class="errbox"><div class="errhead">⚠️ Не удалось запустить</div><div class="errbody">${escapeHtml(String(e))}</div></div>`;
+  }finally{ sbRun.disabled=false; }
+}
+sbRun.addEventListener('click', sbExec);
+
+/* ---------- УРОКИ: пошаговый визуализатор ---------- */
+async function traceCode(code, stdin){
+  const py = await loadPy();
+  py.globals.set("__stdin_data", stdin||"");
+  py.globals.set("__user_code", code);
+  await py.runPythonAsync(`
+import sys, io, json, builtins, traceback
+__lines_in = iter(__stdin_data.split("\\n"))
+def __input(prompt=""):
+    try: return next(__lines_in)
+    except StopIteration: raise EOFError("В поле «Ввод» больше нет строк")
+builtins.input = __input
+__steps=[]; __buf=io.StringIO(); __old=sys.stdout; sys.stdout=__buf; __err=None
+def __snap(frame):
+    out={}
+    for k,v in frame.f_locals.items():
+        if k.startswith("_") or k=="input": continue
+        try: out[k]=repr(v)
+        except Exception: out[k]="?"
+    return out
+def __tr(frame, event, arg):
+    if frame.f_code.co_filename != "<урок>":
+        return None
+    if event=="line":
+        __steps.append({"line":frame.f_lineno, "vars":__snap(frame), "out":__buf.getvalue()})
+        if len(__steps) > 400:
+            raise RuntimeError("__TOO_MANY__")
+    elif event=="return":
+        __steps.append({"line":-1, "vars":__snap(frame), "out":__buf.getvalue(), "done":True})
+    return __tr
+try:
+    __c = compile(__user_code, "<урок>", "exec")
+    sys.settrace(__tr)
+    exec(__c, {"__name__":"__main__", "input":__input})
+except RuntimeError as e:
+    if str(e)=="__TOO_MANY__":
+        __err="Слишком много шагов — похоже на бесконечный цикл. Проверь, что внутри while что-то приближает конец (например, переменная уменьшается)."
+    else:
+        __err=traceback.format_exc()
+except Exception:
+    __err=traceback.format_exc()
+finally:
+    sys.settrace(None); sys.stdout=__old
+__steps_json = json.dumps(__steps, ensure_ascii=False)
+`);
+  return { steps: JSON.parse(py.globals.get("__steps_json")), err: py.globals.get("__err") };
+}
+
+function mountTracer(card, id, stdin){
+  const codeEl = card.querySelector('.lesson-code');
+  const host = card.querySelector('.trace-host');
+  const stepBtn = card.querySelector('.main');
+  const fastBtn = card.querySelector('.fast');
+  codeEl.value = store.get('lesson:'+id, codeEl.value);
+  attachEditor(codeEl, ()=>store.set('lesson:'+id, codeEl.value));
+
+  let steps=[], src=[], idx=0, timer=null;
+
+  function stopAuto(){ if(timer){ clearInterval(timer); timer=null; const a=host.querySelector('.auto'); if(a) a.textContent="▶ Авто"; } }
+
+  function render(){
+    const step = steps[idx];
+    const cv = host.querySelector('.codeview');
+    cv.innerHTML = src.map((line,j)=>{
+      const num=j+1, cur=(!step.done && step.line===num);
+      return `<div class="codeline ${cur?'cur':''}"><span class="ln">${num}</span><span class="ar">${cur?'➡':''}</span><span class="src">${escapeHtml(line)||' '}</span></div>`;
+    }).join('');
+    const prev = idx>0 ? steps[idx-1].vars : {};
+    const keys = Object.keys(step.vars);
+    host.querySelector('.varbox').innerHTML = keys.length
+      ? keys.map(k=>{ const ch = step.vars[k]!==prev[k];
+          return `<span class="varcard ${ch?'changed':''}"><span class="vn">${escapeHtml(k)}</span><span class="eq">=</span><span class="vv">${escapeHtml(step.vars[k])}</span></span>`; }).join('')
+      : '<span style="color:var(--muted)">пока ни одной переменной не создано</span>';
+    host.querySelector('.lesson-out pre').textContent = step.out || '';
+    const info = host.querySelector('.stepinfo');
+    if(step.done){ info.textContent = `✓ Готово — программа завершилась`; info.classList.add('done'); }
+    else { info.textContent = `Шаг ${idx+1} из ${steps.length} · сейчас выполнится строка ${step.line}`; info.classList.remove('done'); }
+    host.querySelector('.prev').disabled = idx===0;
+    host.querySelector('.next').disabled = idx>=steps.length-1;
+  }
+
+  function buildView(warn){
+    host.innerHTML = `
+      ${warn?`<div class="trace-warn">⚠️ ${escapeHtml(warn)} (показаны первые шаги)</div>`:''}
+      <div class="trace-view">
+        <div class="codeview"></div>
+        <div class="state">
+          <div class="vars"><h5>📦 Переменные (коробочки)</h5><div class="varbox"></div></div>
+          <div class="lesson-out"><h5>🗣️ Что напечатано</h5><pre></pre></div>
+        </div>
+        <div class="player">
+          <button class="prev">◀ Назад</button>
+          <button class="next main">Дальше ▶</button>
+          <button class="auto">▶ Авто</button>
+          <span class="stepinfo"></span>
+        </div>
+      </div>`;
+    host.querySelector('.prev').onclick = ()=>{ stopAuto(); if(idx>0){ idx--; render(); } };
+    host.querySelector('.next').onclick = ()=>{ stopAuto(); if(idx<steps.length-1){ idx++; render(); } };
+    host.querySelector('.auto').onclick = (e)=>{
+      if(timer){ stopAuto(); return; }
+      e.target.textContent="⏸ Пауза";
+      timer = setInterval(()=>{ if(idx<steps.length-1){ idx++; render(); } else stopAuto(); }, 1100);
+    };
+  }
+
+  stepBtn.addEventListener('click', async ()=>{
+    stopAuto(); stepBtn.disabled=true; host.innerHTML='<p style="color:var(--muted)">⏳ Готовлю пошаговый разбор…</p>';
+    try{
+      const res = await traceCode(codeEl.value, stdin);
+      if(!res.steps.length){
+        const r = await runUserCode(codeEl.value, stdin);
+        host.innerHTML = errorHtml(r.etype||'Ошибка', r.emsg, r.eline, r.etb||res.err, codeEl.value);
+        return;
+      }
+      steps = res.steps; src = codeEl.value.split("\n"); idx = 0;
+      buildView(res.err); render();
+    }catch(e){ host.innerHTML = `<div class="errbox"><div class="errhead">⚠️ Не удалось</div><div class="errbody">${escapeHtml(String(e))}</div></div>`; }
+    finally{ stepBtn.disabled=false; }
+  });
+
+  fastBtn.addEventListener('click', async ()=>{
+    stopAuto(); fastBtn.disabled=true; host.innerHTML='<p style="color:var(--muted)">⏳ Выполняю…</p>';
+    try{
+      const r = await runUserCode(codeEl.value, stdin);
+      host.innerHTML = `<div class="lesson-out" style="margin-top:12px"><h5>🗣️ Вывод</h5><pre>${escapeHtml(r.out||'(программа ничего не вывела)')}</pre></div>`
+        + (r.etype ? errorHtml(r.etype,r.emsg,r.eline,r.etb,codeEl.value) : '');
+    }catch(e){ host.innerHTML = `<div class="errbox"><div class="errhead">⚠️ Ошибка</div><div class="errbody">${escapeHtml(String(e))}</div></div>`; }
+    finally{ fastBtn.disabled=false; }
+  });
+}
+
+const LESSONS = [
+  { id:"l1", title:"Урок 1. Переменные — коробочки с именами",
+    intro:`<p>Программа умеет <b>запоминать</b> значения. Переменная — это коробочка с подписью, в которую кладут число или текст.</p>
+    <div class="analogy">📦 <b>Аналогия:</b> <code>age = 10</code> — взяли коробку, подписали «age», положили туда 10. Потом можно достать и положить новое.</div>
+    <p>Знак <code>=</code> — это <b>не «равно»</b>, а команда «<b>положи в коробку</b>». Сначала считается то, что справа, потом кладётся в имя слева.</p>`,
+    code:`age = 10\nage = age + 5\nprint(age)`,
+    tryHtml:`<div class="try">💡 <b>Попробуй:</b> поменяй 10 на своё число или добавь строку <code>age = age * 2</code>. Нажми «🐢 Показать по шагам» и смотри, как меняется значение в коробке <code>age</code>.</div>` },
+
+  { id:"l2", title:"Урок 2. print — компьютер говорит вслух",
+    intro:`<p><code>print(...)</code> — единственный способ для программы что-то «сказать» нам на экран. Что внутри скобок — то и напечатает.</p>
+    <div class="analogy">🗣️ <b>Аналогия:</b> <code>print</code> — это рот программы. Без него она считает молча, и мы ничего не видим.</div>
+    <p>Текст пишут в кавычках: <code>"привет"</code>. Числа — без кавычек. Через запятую можно печатать несколько штук — между ними появится пробел.</p>`,
+    code:`print("Привет!")\nprint("2 + 2 =", 2 + 2)\nname = "Аня"\nprint("Тебя зовут", name)`,
+    tryHtml:`<div class="try">💡 <b>Попробуй:</b> убери кавычки у <code>"Аня"</code> и запусти — увидишь ошибку и поймёшь, зачем кавычки. Потом верни обратно.</div>` },
+
+  { id:"l3", title:"Урок 3. if / else — развилка на дороге",
+    intro:`<p>Иногда программа должна <b>выбрать</b>, что делать. <code>if</code> (если) проверяет условие. Верно — выполнится первый блок; неверно — блок после <code>else</code> (иначе). <b>Только один</b> из двух.</p>
+    <div class="analogy">🛣️ <b>Аналогия:</b> развилка. Условие — знак на дороге. Правда → налево, ложь → направо. Обе дороги сразу не пройти.</div>
+    <p>Условие — это вопрос с ответом да/нет: <code>temperature > 20</code>. Не забывай <b>двоеточие</b> <code>:</code> и <b>отступ 4 пробела</b> у строк внутри.</p>`,
+    code:`temperature = 25\nif temperature > 20:\n    print("Жарко! Надевай футболку")\nelse:\n    print("Холодно! Надевай куртку")`,
+    tryHtml:`<div class="try">💡 <b>Попробуй:</b> поменяй <code>25</code> на <code>10</code> и нажми «по шагам». Увидишь, что подсветится <b>другая</b> ветка — программа пойдёт по дороге «иначе».</div>` },
+
+  { id:"l4", title:"Урок 4. elif — несколько развилок подряд",
+    intro:`<p>Когда вариантов больше двух, между <code>if</code> и <code>else</code> ставят <code>elif</code> (иначе если). Python проверяет условия <b>сверху вниз</b> и выполняет <b>первое подходящее</b>, остальные пропускает.</p>
+    <div class="analogy">🚦 <b>Аналогия:</b> очередь вопросов. «Больше 90? Нет. Больше 70? Да!» — стоп, дальше не спрашиваем.</div>`,
+    code:`score = 75\nif score >= 90:\n    print("Отлично")\nelif score >= 70:\n    print("Хорошо")\nelif score >= 50:\n    print("Удовлетворительно")\nelse:\n    print("Надо подтянуть")`,
+    tryHtml:`<div class="try">💡 <b>Попробуй:</b> поставь <code>score = 95</code>, потом <code>40</code>. По шагам видно, как проверки идут по очереди и где останавливаются.</div>` },
+
+  { id:"l5", title:"Урок 5. for — повтори несколько раз",
+    intro:`<p><code>for</code> повторяет один и тот же блок для каждого значения. <code>range(5)</code> даёт числа <b>0, 1, 2, 3, 4</b> — значит блок выполнится 5 раз. Переменная <code>i</code> — это «какой сейчас по счёту».</p>
+    <div class="analogy">🔁 <b>Аналогия:</b> раздаёшь 5 тарелок — повторяешь «поставь тарелку» для каждой.</div>
+    <p>Самое полезное — нажми «по шагам» и смотри, как <code>i</code> меняется 0 → 1 → 2 → 3 → 4, а стрелка возвращается на строку <code>for</code>.</p>`,
+    code:`for i in range(5):\n    print("Шаг номер", i)\nprint("Цикл закончился")`,
+    tryHtml:`<div class="try">💡 <b>Попробуй:</b> поменяй <code>range(5)</code> на <code>range(3)</code> или на <code>range(1, 4)</code>. Сколько раз сработает цикл? Проверь по шагам.</div>` },
+
+  { id:"l6", title:"Урок 6. while — повторяй, ПОКА условие верно",
+    intro:`<p><code>while</code> (пока) повторяет блок, <b>пока условие — правда</b>. Как только оно станет ложью, цикл останавливается и программа идёт дальше.</p>
+    <div class="analogy">⛽ <b>Аналогия:</b> «пока есть бензин — едем». Каждый круг бензина меньше. Кончился → стоп.</div>
+    <div class="try">⚠️ <b>Очень важно:</b> внутри цикла что-то должно <b>приближать конец</b> (тут <code>fuel</code> уменьшается). Если этого не делать — условие всегда правда, и цикл станет <b>вечным</b>.</div>`,
+    code:`fuel = 3\nwhile fuel > 0:\n    print("Едем! Бензина осталось:", fuel)\n    fuel = fuel - 1\nprint("Бензин кончился, стоп")`,
+    tryHtml:`<div class="try">💡 <b>Попробуй:</b> 1) поставь <code>fuel = 5</code> — цикл сделает больше кругов. 2) Удали строку <code>fuel = fuel - 1</code> и запусти — увидишь, как программа поймает «бесконечный цикл».</div>` },
+
+  { id:"l7", title:"Урок 7. True и False — да и нет",
+    intro:`<p>Любое сравнение превращается в <code>True</code> (правда) или <code>False</code> (ложь). Именно это и проверяют <code>if</code> и <code>while</code> — им важен ответ «да/нет».</p>
+    <div class="analogy">✅ <b>Аналогия:</b> условие — это вопрос. <code>x &gt; 5</code> значит «икс больше пяти?» — ответ да или нет.</div>
+    <p>Сравнения: <code>&gt;</code> больше, <code>&lt;</code> меньше, <code>==</code> равно (два знака!), <code>!=</code> не равно.</p>`,
+    code:`x = 7\nprint("x больше 5?", x > 5)\nprint("x равен 10?", x == 10)\nprint("x не равен 3?", x != 3)\nis_big = x > 5\nif is_big:\n    print("Число большое")`,
+    tryHtml:`<div class="try">💡 <b>Попробуй:</b> поменяй <code>x = 7</code> на <code>x = 3</code> и посмотри, как поменяются True/False и сработает ли <code>if</code>.</div>` }
+];
+
+const lessonsList = document.getElementById('lessons-list');
+LESSONS.forEach(L => {
+  const card = document.createElement('div');
+  card.className='lesson';
+  card.innerHTML = `
+    <h3>${L.title}</h3>
+    ${L.intro}
+    <div style="font-size:12px;color:var(--muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.5px">✏️ Код — можно менять!</div>
+    <textarea class="lesson-code" spellcheck="false">${escapeHtml(L.code)}</textarea>
+    <div class="trace-bar">
+      <button class="main">🐢 Показать по шагам</button>
+      <button class="fast">▶ Просто запустить</button>
+    </div>
+    ${L.tryHtml||''}
+    <div class="trace-host"></div>`;
+  lessonsList.appendChild(card);
+  mountTracer(card, L.id, "");
+});
+
+/* ---------- восстановить последнюю вкладку ---------- */
+const last = store.get('lastView','lessons');
+const lastTab = document.querySelector(`.tab[data-view="${last}"]`);
+if(lastTab) lastTab.click();
+</script>
+</body>
+</html>
